@@ -8,7 +8,6 @@
 ![CSS3](https://img.shields.io/badge/CSS3-blue?logo=css3&logoColor=white)
 ![Vanilla JavaScript](https://img.shields.io/badge/JavaScript-vanilla-yellow?logo=javascript&logoColor=black)
 
-**Repository:** [github.com/Thilankalhara/Gym-Buddy](https://github.com/Thilankalhara/Gym-Buddy)  
 **GitHub Pages:** Expected URL after deployment: [https://thilankalhara.github.io/Gym-Buddy/](https://thilankalhara.github.io/Gym-Buddy/)
 
 Gym Buddy is a responsive static web app: no account, framework, build step, or paid API key is required. Choose gym or bodyweight training, build a plan around your profile, and track workouts in your browser.
