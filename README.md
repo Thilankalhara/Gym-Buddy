@@ -83,10 +83,12 @@ The local `.env` file is ignored by Git and is not loaded by this static site. G
 
 ## Deploy to GitHub Pages
 
-Pushing to `main` runs the included GitHub Actions workflow, which publishes the
-repository root to GitHub Pages. If GitHub requires an initial Pages setting,
-open **Settings → Pages** and set the source to **GitHub Actions**. The site
-should be available at:
+Before the first deployment, a repository administrator must open
+**Settings → Pages** and set the source to **GitHub Actions**. The workflow
+cannot enable Pages itself: GitHub does not allow the default `GITHUB_TOKEN`
+to create the Pages site. Once Pages is enabled, pushes to `main` run the
+included workflow and publish the repository root. The site should be
+available at:
 <https://thilankalhara.github.io/Gym-Buddy/>
 
 ## License
