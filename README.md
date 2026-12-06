@@ -79,6 +79,7 @@ Building a replacement plan asks for confirmation first. If confirmed, the curre
 Plan details, profile inputs, workout logs, and notes are stored in the browser's local storage. The app does not require an account or its own application server. Exercise information, images, date lookup, and video links may use third-party services, so those requests can reveal normal connection metadata such as your IP address. Do not put secret API keys in client-side files.
 
 Use the app's export feature to keep a backup before clearing browser data or replacing a plan.
+The local `.env` file is ignored by Git and is not loaded by this static site. GitHub Pages cannot keep a browser-side API key secret; do not add private keys to frontend files or deploy artifacts.
 
 ## Deploy to GitHub Pages
 
