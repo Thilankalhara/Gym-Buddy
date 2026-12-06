@@ -83,13 +83,11 @@ The local `.env` file is ignored by Git and is not loaded by this static site. G
 
 ## Deploy to GitHub Pages
 
-To publish this static site:
-
-1. Open **Settings → Pages** in the GitHub repository.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select the default branch (for example, `main`) and the `/ (root)` folder, then save.
-4. After GitHub finishes publishing, the site should be available at:
-   <https://thilankalhara.github.io/Gym-Buddy/>
+Pushing to `main` runs the included GitHub Actions workflow, which publishes the
+repository root to GitHub Pages. If GitHub requires an initial Pages setting,
+open **Settings → Pages** and set the source to **GitHub Actions**. The site
+should be available at:
+<https://thilankalhara.github.io/Gym-Buddy/>
 
 ## License
 
