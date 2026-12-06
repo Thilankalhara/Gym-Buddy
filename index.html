@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Gym Buddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="index-styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="mark">GB</div><div><b data-i18n="brand">Gym Buddy</b><span data-i18n="brandSub">Progressive Overload • No guesswork</span></div></div>
+  <nav class="topnav" aria-label="Main navigation">
+    <a href="#todayCard">Today</a>
+    <a href="#chooserCard">Workout chooser</a>
+    <a href="#builderCard">Plan builder</a>
+    <a href="#saveCard">Progress</a>
+  </nav>
+  <div class="topbar-actions">
+    <a class="build-plan-cta" href="#builderCard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m4-9v12m10-12v12m4-9v6M7 12h10"/></svg><span>Build my full-body plan</span></a>
+    <a class="support-btn" href="https://ko-fi.com/thilankalhara" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 4c1.5 0 1.5 2 3 2s1.5-2 3-2"/></svg><span>Support me</span></a>
+    <button class="settings-btn" id="btnSettings" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg><span data-i18n="settingsBtn">Settings</span></button>
+    <div class="save-pill" id="savePill" role="status"><span class="save-dot"></span><span id="saveStatus" data-i18n="saveReady">Auto-save ready — in this browser</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+ <div class="layout">
+  <!-- LEFT SIDE PANEL — Notes -->
+  <aside class="side-panel" id="notesPanel" aria-label="My notes" aria-hidden="true">
+    <div class="notes-head">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 13h8M8 17h6"/></svg><span data-notes-i18n="notesTitle">My Notes</span></h2>
+      <button type="button" class="notes-close" id="btnNotesClose" aria-label="Close notes panel">✕</button>
+    </div>
+    <p class="notes-sub" data-notes-i18n="notesDesc">Your training notebook — form cues, how a weight felt, food, sleep and goals. Notes save with your plan in this browser.</p>
+    <label for="noteTitle" data-notes-i18n="noteTitleLbl">Title (optional)</label>
+    <input type="text" id="noteTitle" maxlength="80" placeholder="e.g. Squat felt strong today" data-notes-i18n-ph="noteTitlePh">
+    <label for="noteTag" data-notes-i18n="noteTagLbl">Tag</label>
+    <select id="noteTag">
+      <option value="general" data-notes-i18n="tag_general">General</option>
+      <option value="workout" data-notes-i18n="tag_workout">Workout</option>
+      <option value="form" data-notes-i18n="tag_form">Form</option>
+      <option value="food" data-notes-i18n="tag_food">Food &amp; protein</option>
+      <option value="recovery" data-notes-i18n="tag_recovery">Recovery</option>
+      <option value="goal" data-notes-i18n="tag_goal">Goal</option>
+    </select>
+    <label for="noteText" data-notes-i18n="noteTextLbl">Note *</label>
+    <textarea id="noteText" rows="4" placeholder="Write your note here…" data-notes-i18n-ph="noteTextPh"></textarea>
+    <button type="button" class="btn big inline-style-1" id="btnAddNote" data-notes-i18n="addNote">+ Add note</button>
+    <button type="button" class="btn ghost inline-style-2" id="btnCancelEditNote" hidden data-notes-i18n="cancelEdit">Cancel edit</button>
+    <label for="noteSearch" data-notes-i18n="searchLbl" class="inline-style-3">Search notes</label>
+    <input type="text" id="noteSearch" placeholder="Search your notes…" aria-label="Search your notes" data-notes-i18n-ph="searchPh">
+    <p class="notes-count" id="notesCount" aria-live="polite"></p>
+    <div class="notes-list" id="notesList"></div>
+    <div class="notes-foot">
+      <button type="button" class="btn ghost" id="btnExportNotes" data-notes-i18n="downloadNotes">⬇ Download .txt</button>
+      <button type="button" class="btn ghost" id="btnClearNotes" data-notes-i18n="clearNotes">Clear all</button>
+    </div>
+  </aside>
+  <div class="main-col">
+  <!-- WORKOUT MODE — Gym / Home selector (language now lives in Settings) -->
+  <section class="card inline-style-4" id="modeCard">
+    <h2 data-i18n="modeTitle">Choose your training style</h2>
+    <p class="sub" data-i18n="modeDesc">Select Gym for barbell and machine training with weekly weight increases, or Home for a bodyweight programme that progresses through reps, tempo and harder variations. Your split, weekly targets and exercise guides update to match.</p>
+    <div class="mode-switch" role="group" aria-label="Choose gym or home workout">
+      <button type="button" class="mode-btn active" data-mode="gym"><span class="mode-name inline-style-5" data-i18n="modeGym">Gym Workout</span><span data-i18n="modeGymSub">Barbells &amp; machines · add kg every week</span></button>
+      <button type="button" class="mode-btn" data-mode="home"><span class="mode-name inline-style-5" data-i18n="modeHome">Home Workout</span><span data-i18n="modeHomeSub">Bodyweight only · no equipment needed</span></button>
+    </div>
+  </section>
+
+  <!-- WORKOUT CHOOSER — pick a body part / muscle group -->
+  <section class="card" id="chooserCard">
+    <h2 data-chooser-i18n="chooserTitle">🎯 Workout Chooser — Pick What to Train</h2>
+    <p class="sub" data-chooser-i18n="chooserDesc">Don't feel like the full split today? Tap a body part — Chest, Arms, Legs, Shoulders, Biceps, Back and more — and get a focused workout for just that muscle: GIF demo, form cues and this week's sets × reps target for every exercise. Then load it straight into Today's Workout and train with the set counters.</p>
+    <div class="chooser-chips" id="chooserChips" role="group" aria-label="Choose a body part to train"></div>
+    <p id="chooserSummary" aria-live="polite" class="inline-style-6"></p>
+    <div class="guide-grid" id="chooserGrid"></div>
+    <div class="chooser-start">
+      <button class="btn big" id="btnStartChooser" type="button">▶ Start this workout</button>
+      <p data-chooser-i18n="chooserHint">Loading a chooser workout replaces the exercises in Today's Workout below. Tap any day tab there (Day 1–4) to go back to your normal split. Save works the same — the log is stamped with today's date automatically and labelled with the body part you trained.</p>
+    </div>
+  </section>
+
+  <!-- TODAY'S WORKOUT — auto-filled, no manual exercise entry -->
+  <section class="card inline-style-7" id="todayCard">
+    <h2 data-today-i18n="todayTitle">▶ Today's Workout — Just Train &amp; Tap</h2>
+    <p class="sub" data-today-i18n="todayDesc">No typing. Your workout for today is filled in automatically from your Weekly Split — Gym, Home and imported exercises included. Watch the GIF, tap ▶ Video for the full guide, count your sets and reps under each exercise, then tap Save. The date is set automatically for you.</p>
+    <div class="today-date"><span aria-hidden="true" class="inline-style-8">📅</span><div class="inline-style-9"><b id="todayDateText">Loading today's date…</b><br><span id="todayWeekText"></span></div><span data-today-i18n="todayDateAuto">Date set automatically</span></div>
+    <div class="today-tabs" id="todayDayTabs" role="group" aria-label="Choose training day"></div>
+    <div id="todayList"></div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill inline-style-10" id="todayProgressFill"></div></div>
+    <p id="todayProgressText" aria-live="polite" class="inline-style-6"></p>
+    <div class="inline-style-11">
+      <button class="btn big" id="btnSaveToday" type="button">💾 <span data-today-i18n="saveWorkout">Save today's workout</span></button>
+      <span id="todaySaveMsg" aria-live="polite" class="inline-style-12"></span>
+    </div>
+    <h3 data-today-i18n="historyTitle" class="inline-style-13">📅 Workout History — Saved by Date</h3>
+    <div id="logHistory"></div>
+    <div class="inline-style-14">
+      <button class="btn ghost" id="btnExportLogs" type="button" data-today-i18n="exportLogs">⬇ Export workout logs (JSON)</button>
+      <button class="btn ghost" id="btnClearLogs" type="button" data-today-i18n="clearLogs">Clear workout history</button>
+    </div>
+  </section>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-main">
+      <span class="pill" data-i18n="pill">24 Weeks • 4 Phases • 4 Days / Week</span>
+      <h1 data-i18n="heroTitle">Add weight. Every week. For 6 months.</h1>
+      <p data-i18n="heroDesc">A complete progressive overload system: set your starting weights, choose your weekly increase, and the plan recalculates every session — including deload weeks so you keep progressing without burning out.</p>
+      <div class="inline-style-15">
+        <button class="btn" data-scroll-to="lab" data-i18n="ctaBuild">Build my plan ↓</button>
+        <button class="btn secondary inline-style-16" data-scroll-to="import" data-i18n="ctaImport">Import a file</button>
+      </div>
+
+      <!-- Weekly motivation slider — auto-plays, updates with your current week -->
+      <div class="hero-slider" id="heroSlider" aria-label="Weekly workout motivation and tips">
+        <div class="hero-slider-head">
+          <span class="hs-kicker">Weekly Motivation &amp; Tips</span>
+          <div class="hs-controls">
+            <button type="button" class="hs-btn" id="hsPrev" aria-label="Previous week tip">‹</button>
+            <button type="button" class="hs-btn" id="hsPause" aria-label="Pause or play the slider" aria-pressed="false">❚❚</button>
+            <button type="button" class="hs-btn" id="hsNext" aria-label="Next week tip">›</button>
+          </div>
+          <span class="hs-week" id="hsWeekBadge">Week 1 of 24</span>
+        </div>
+        <div class="hs-viewport"><div class="hs-track" id="hsTrack"></div></div>
+        <div class="hs-dots" id="hsDots" role="tablist" aria-label="Choose week"></div>
+        <div class="hs-progress" aria-hidden="true"><div class="hs-progress-fill" id="hsProgress"></div></div>
+        <p class="hs-note">New motivation &amp; tip every week — the slider follows the week you set in your plan below.</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong>24</strong><span data-i18n="statWeeks">Weeks of training</span></div>
+      <div class="stat"><strong id="statGain">+63%</strong><span data-i18n="statGain">Potential load increase at 2.5% / week*</span></div>
+      <div class="stat"><strong>96</strong><span data-i18n="statSessions">Total workouts</span></div>
+      <div class="stat"><strong>4</strong><span data-i18n="statPhases">Phases: Foundation → Peak</span></div>
+    </div>
+  </section>
+
+  <!-- HOME PLAN INTRO (shown in Home mode) -->
+  <section class="card" id="homeCard" hidden>
+    <h2 data-i18n="homeTitle">🏠 Home Plan — How Bodyweight Overload Works</h2>
+    <p class="sub" data-i18n="homeDesc">No weights? No problem. At home you overload differently — the same idea as adding kg in the gym, using these 6 levers. Each week, pick ONE lever for ONE exercise. Your weekly rep targets are in “The 4 Phases” table below, and every home exercise has a GIF + YouTube guide further down.</p>
+    <div class="grid2">
+      <div class="home-rule"><b data-i18n="homeR1T">1 · Add reps</b><p data-i18n="homeR1D">Push-Up 10 last week? Aim for 11–12 this week. The phases table adds +1 rep most weeks for you.</p></div>
+      <div class="home-rule"><b data-i18n="homeR2T">2 · Add a set</b><p data-i18n="homeR2D">Go from 3 sets to 4 sets — for one exercise in a workout only, not everything at once.</p></div>
+      <div class="home-rule"><b data-i18n="homeR3T">3 · Harder variation</b><p data-i18n="homeR3D">When you hit the top of a rep range with clean form, climb the ladder on each guide card: Push-Up → Decline → Pike → Wall Handstand Push-Up.</p></div>
+      <div class="home-rule"><b data-i18n="homeR4T">4 · Slow the tempo</b><p data-i18n="homeR4D">Lower for 3 seconds (3-0-1). Same reps, much harder — use it before jumping to a harder variation.</p></div>
+      <div class="home-rule"><b data-i18n="homeR5T">5 · Backpack load</b><p data-i18n="homeR5D">A backpack with books or water bottles (start ~2 kg, add ~1 kg a month) turns squats, push-ups and rows into weighted work at home.</p></div>
+      <div class="home-rule"><b data-i18n="homeR6T">6 · Rest-pause</b><p data-i18n="homeR6D">At failure, rest 15 seconds, then do 2–3 more reps. Last set only.</p></div>
+    </div>
+    <p data-i18n="homeRuleNote" class="inline-style-17"><b>Rule:</b> only move up a level when every set hits the target reps with good form. Every 4th week is still a deload — fewer reps, easier variation.</p>
+  </section>
+
+  <!-- BASELINE CHECKER -->
+  <section class="card gym-only" id="baseline">
+    <h2 data-base-i18n="baseTitle">🎯 Baseline Checker — Find Your Starting Point</h2>
+    <p class="sub" data-base-i18n="baseDesc">New here, or not sure where to start? Enter a recent hard set for each lift — the weight you lifted and how many reps you got. We estimate your 1RM, rate your current level, and suggest safe starting weights for the plan below.</p>
+    <div class="grid4">
+      <div class="base-lift"><b>Squat</b><div class="row2"><div><label data-base-i18n="baseWeight">Test weight (kg)</label><input type="number" id="baseSquatW" value="60" min="0" max="500" inputmode="decimal"></div><div><label data-base-i18n="baseReps">Reps</label><input type="number" id="baseSquatR" value="5" min="1" max="20" inputmode="numeric"></div></div></div>
+      <div class="base-lift"><b>Bench Press</b><div class="row2"><div><label data-base-i18n="baseWeight">Test weight (kg)</label><input type="number" id="baseBenchW" value="40" min="0" max="400" inputmode="decimal"></div><div><label data-base-i18n="baseReps">Reps</label><input type="number" id="baseBenchR" value="5" min="1" max="20" inputmode="numeric"></div></div></div>
+      <div class="base-lift"><b>Deadlift</b><div class="row2"><div><label data-base-i18n="baseWeight">Test weight (kg)</label><input type="number" id="baseDeadW" value="80" min="0" max="600" inputmode="decimal"></div><div><label data-base-i18n="baseReps">Reps</label><input type="number" id="baseDeadR" value="5" min="1" max="20" inputmode="numeric"></div></div></div>
+      <div class="base-lift"><b>Overhead Press</b><div class="row2"><div><label data-base-i18n="baseWeight">Test weight (kg)</label><input type="number" id="baseOhpW" value="25" min="0" max="300" inputmode="decimal"></div><div><label data-base-i18n="baseReps">Reps</label><input type="number" id="baseOhpR" value="5" min="1" max="20" inputmode="numeric"></div></div></div>
+    </div>
+    <div class="grid2 inline-style-18">
+      <div>
+        <label for="baseExp" data-base-i18n="baseExp">Training experience</label>
+        <select id="baseExp"><option value="new" data-i18n="expNew">Just starting out</option><option value="some" selected data-i18n="expSome">Training for a few months</option><option value="regular" data-i18n="expRegular">Training regularly for 1–3 years</option><option value="advanced" data-i18n="expAdvanced">Training seriously for 3+ years</option></select>
+      </div>
+      <button class="btn big" id="btnBaseline" data-base-i18n="baseCheck">Check my baseline</button>
+    </div>
+    <p data-base-i18n="baseNote" class="inline-style-19">Use a recent set taken close to failure with good form. Estimates use the Epley formula and are a guide — start lighter if you are unsure.</p>
+    <div id="baseResults" aria-live="polite" class="inline-style-20"></div>
+  </section>
+
+  <!-- PLAN BUILDER — profile + baseline → personal full-body 6-month plan; export/import continues to the next cycle -->
+  <section class="card" id="builderCard">
+    <h2 data-builder-i18n="builderTitle">🏗️ Plan Builder — Your Full-Body 6-Month Plan</h2>
+    <p class="sub" data-builder-i18n="builderDesc">Tell the builder about you — age, height, body weight and your baseline — and it creates a personal full-body plan for the next 6 months: starting weights (or home targets), protein &amp; calorie targets, and all 4 phases. Finish a cycle, export it, import it back — and the builder generates the NEXT 6-month progressive overload plan from where you peaked. Cycle after cycle, it continues.</p>
+    <div class="pb-mode-wrap">
+      <p class="pb-mode-label" data-builder-i18n="pbModeLabel">Training type — choose one for this plan</p>
+      <div class="pb-mode-switch" role="group" aria-label="Plan Builder: choose Bodyweight or Gym">
+        <button type="button" class="mode-btn pb-mode-btn active" data-mode="gym" data-pb-mode="gym" aria-pressed="true"><span class="pb-check" aria-hidden="true">✓</span><span class="mode-name inline-style-5" data-builder-i18n="pbModeGym">🏋️ Gym</span><span data-builder-i18n="pbModeGymSub">Barbells, dumbbells &amp; machines · built in kg</span><span class="pb-detail" data-builder-i18n="pbModeGymDetail">Uses your Baseline Checker lifts above — Squat, Bench, Deadlift &amp; Press — and adds kg every week.</span></button>
+        <button type="button" class="mode-btn pb-mode-btn" data-mode="home" data-pb-mode="home" aria-pressed="false"><span class="pb-check" aria-hidden="true">✓</span><span class="mode-name inline-style-5" data-builder-i18n="pbModeHome">🏠 Bodyweight</span><span data-builder-i18n="pbModeHomeSub">No equipment · built from your tests</span><span class="pb-detail" data-builder-i18n="pbModeHomeDetail">Uses Push-Up, Squat &amp; Plank tests below — progress with reps, tempo &amp; harder variations.</span></button>
+      </div>
+      <p class="pb-mode-summary" id="pbModeSummary" aria-live="polite">✓ Gym plan — weights in kg</p>
+      <p class="pb-mode-hint" id="pbModeHint">Gym selected: the builder uses your Baseline Checker lifts (above) — or estimates from body weight — and builds the plan in kg.</p>
+    </div>
+    <div class="grid4">
+      <div><label for="pbAge" data-builder-i18n="age">Age (years)</label><input type="number" id="pbAge" value="25" min="10" max="90" inputmode="numeric"></div>
+      <div><label for="pbHeight" data-builder-i18n="height">Height (cm)</label><input type="number" id="pbHeight" value="170" min="120" max="230" inputmode="decimal"></div>
+      <div><label for="pbWeight" data-builder-i18n="weightKg">Body weight (kg)</label><input type="number" id="pbWeight" value="65" min="30" max="250" inputmode="decimal"></div>
+      <div><label for="pbSex" data-builder-i18n="sex">Sex</label><select id="pbSex"><option value="male" data-builder-i18n="male">Male</option><option value="female" data-builder-i18n="female">Female</option></select></div>
+    </div>
+    <div class="grid2 inline-style-21">
+      <div><label for="pbExp" data-builder-i18n="expLabel">Training experience</label><select id="pbExp"><option value="new" data-i18n="expNew">Just starting out</option><option value="some" selected data-i18n="expSome">Training for a few months</option><option value="regular" data-i18n="expRegular">Training regularly for 1–3 years</option><option value="advanced" data-i18n="expAdvanced">Training seriously for 3+ years</option></select></div>
+      <div><label for="pbGoal" data-builder-i18n="goal">Goal</label><select id="pbGoal"><option value="muscle" data-builder-i18n="goalMuscle">Build muscle</option><option value="strength" data-builder-i18n="goalStrength">Get stronger</option><option value="lose" data-builder-i18n="goalLose">Lose fat, keep muscle</option><option value="fit" data-builder-i18n="goalFit">General fitness</option></select></div>
+    </div>
+    <p id="pbGymNote" data-builder-i18n="gymNote" class="inline-style-17">Gym baselines come from the Baseline Checker test sets above — fill those in first (or leave them, and starting weights are estimated from your body weight).</p>
+    <div id="pbHomeTests" hidden>
+      <h3 data-builder-i18n="homeTests" class="inline-style-20">Your home tests — do them once, honestly</h3>
+      <div class="grid3">
+        <div><label for="pbPush" data-builder-i18n="pushTest">Push-Up — max clean reps</label><input type="number" id="pbPush" value="15" min="1" max="200" inputmode="numeric"></div>
+        <div><label for="pbSquatTest" data-builder-i18n="squatTest">Bodyweight Squat — reps in 2 minutes</label><input type="number" id="pbSquatTest" value="40" min="1" max="300" inputmode="numeric"></div>
+        <div><label for="pbPlank" data-builder-i18n="plankTest">Plank — max hold (seconds)</label><input type="number" id="pbPlank" value="60" min="5" max="900" inputmode="numeric"></div>
+      </div>
+    </div>
+    <div class="inline-style-3"><button class="btn big" id="btnBuildPlan" type="button" data-builder-i18n="buildBtn">🏗️ Build my full-body plan</button></div>
+    <div id="pbResults" aria-live="polite" class="inline-style-20"></div>
+    <div class="pb-cyclebar">
+      <div class="inline-style-22"><b id="pbCycleTitle">Cycle 1</b><span id="pbCycleSub" class="inline-style-23"></span></div>
+    </div>
+    <p class="inline-style-19">Your plan continues automatically. After 24 weeks, the next cycle builds from your logged performance—no export, reset, or extra save required.</p>
+  </section>
+
+  <!-- SAVE IN BROWSER -->
+  <section class="card" id="saveCard">
+    <h2 data-i18n="saveTitle">💾 Your plan, saved in this browser</h2>
+    <p class="sub" data-i18n="saveDesc">No account needed. Your weights, weekly increase and language auto-save on this device so the plan is here when you come back. Use Export JSON below to move your numbers to another phone.</p>
+    <div class="inline-style-24">
+      <strong id="weekLabel">Week 1</strong><span id="cycleLabel" class="pill">Cycle 1</span>
+    </div>
+    <input type="hidden" id="inWeek" value="1">
+    <div class="progress-track" role="progressbar" aria-label="Progress through this 24-week cycle" aria-valuemin="1" aria-valuemax="24" aria-valuenow="1"><div class="progress-fill inline-style-25" id="weekProgress"></div></div>
+    <p class="inline-style-26">Save each workout after completing its sets. Once all four full-body days are complete, the next week is generated from your logged sets and reps. Training cycles continue automatically beyond week 24.</p>
+  </section>
+
+  <!-- OVERLOAD LAB -->
+  <section class="card gym-only" id="lab">
+    <h2 data-i18n="labTitle">⚙️ Overload Lab — Adjust Your Plan</h2>
+    <p class="sub" data-i18n="labDesc">Enter your current working weights (kg). Drag the overload slider and every week, chart and workout below updates instantly. You can also import these numbers from a file.</p>
+    <div class="grid4">
+      <div><label data-i18n="squat">Squat — Starting weight (kg)</label><input type="number" id="inSquat" value="60" min="0" max="400"></div>
+      <div><label data-i18n="bench">Bench Press — Starting weight (kg)</label><input type="number" id="inBench" value="40" min="0" max="300"></div>
+      <div><label data-i18n="deadlift">Deadlift — Starting weight (kg)</label><input type="number" id="inDead" value="80" min="0" max="500"></div>
+      <div><label data-i18n="ohp">Overhead Press — Starting weight (kg)</label><input type="number" id="inOhp" value="25" min="0" max="200"></div>
+    </div>
+    <div class="grid2 inline-style-20">
+      <div>
+        <label><span data-i18n="weeklyInc">Weekly increase</span>: <span id="incLabel">2.5%</span></label>
+        <input type="range" id="inInc" min="1" max="5" step="0.5" value="2.5">
+        <p data-i18n="incHelp" class="inline-style-27">Beginners: 2.5–5% • Intermediate: 1–2.5% • Every 4th week is a deload at −10%.</p>
+      </div>
+      <div>
+        <label data-i18n="phaseLabel">Jump to phase</label>
+        <select id="phaseSelect"><option value="0" data-i18n="phaseOpt1">Phase 1 — Foundation (Weeks 1–6)</option><option value="1" data-i18n="phaseOpt2">Phase 2 — Build (Weeks 7–12)</option><option value="2" data-i18n="phaseOpt3">Phase 3 — Strength (Weeks 13–18)</option><option value="3" data-i18n="phaseOpt4">Phase 4 — Peak (Weeks 19–24)</option></select>
+        <div class="inline-style-28"><button class="btn ghost" id="btnSample" data-i18n="btnSample">Load sample file data</button><button class="btn ghost" id="btnReset" data-i18n="btnReset">Reset</button></div>
+      </div>
+    </div>
+
+    <div class="inline-style-29">
+      <h3 data-i18n="chartTitle">Your Squat progression — 24 weeks</h3>
+      <div id="chart"></div>
+      <p data-i18n="chartNote" class="inline-style-30">*Compounded weekly increase with deloads in weeks 4, 8, 12, 16, 20, 24. Eat, sleep and form first — numbers are a guide, not a promise.</p>
+    </div>
+  </section>
+
+  <!-- PHASES -->
+  <section class="card" id="phasesCard">
+    <h2 data-i18n="phasesTitle">The 4 Phases</h2>
+    <p class="sub" data-i18n="phasesDesc">Tap a phase to see its weeks. Intensity rises, reps fall, and weight climbs — that is progressive overload in action.</p>
+    <div class="grid4" id="phaseGrid"></div>
+    <div class="inline-style-31">
+      <table class="week-table"><thead><tr><th data-i18n="thWeek">Week</th><th data-i18n="thFocus">Focus</th><th>Squat</th><th>Bench</th><th>Deadlift</th><th data-i18n="thSets">Main sets</th></tr></thead><tbody id="weekBody"></tbody></table>
+    </div>
+  </section>
+
+  <!-- WEEKLY SPLIT -->
+  <section class="card">
+    <h2 data-i18n="splitTitle">Weekly Split — 4 Days</h2>
+    <p class="sub" data-i18n="splitDesc">Same split for 6 months. Only the load, sets and reps change by phase — so you can actually measure progress.</p>
+    <div class="grid4" id="splitGrid"></div>
+  </section>
+
+  <!-- IMPORTED / GENERATED EXERCISES -->
+  <section class="card" id="customPlan">
+    <h2 data-custom-i18n="customTitle">✨ My Imported Exercises — Your Generated Plan</h2>
+    <p class="sub" data-custom-i18n="customDesc">Import a file with NEW exercises — from a coach, an app, or an AI workout generator — and they appear here as a real plan: grouped by training day, added to your Weekly Split above and to the Exercise Guides below, with a 24-week overload progression calculated from each starting weight. You can also add an exercise by hand.</p>
+    <div id="customEmpty">
+      <p data-custom-i18n="customEmptyTitle" class="inline-style-32">No imported exercises yet.</p>
+      <p data-custom-i18n="customEmptyDesc" class="inline-style-33">Try it now: tap “Load sample new exercises”, or go to Import / Export and drop in a JSON or CSV file that lists exercises. Files with only squat / bench / deadlift / ohp numbers still work exactly as before.</p>
+      <div class="inline-style-34">
+        <button class="btn" id="btnSampleExercises" data-i18n="btnSampleEx">✨ Load sample new exercises</button>
+        <button class="btn ghost" data-scroll-to="import" data-i18n="btnGoImport">📁 Go to Import</button>
+      </div>
+    </div>
+    <div id="customSummary" class="inline-style-35"></div>
+    <div class="grid4 inline-style-21" id="customGrid"></div>
+    <div id="customProgWrap"></div>
+    <div id="customActions" class="inline-style-36"></div>
+    <h3 data-custom-i18n="addTitle" class="inline-style-37">Add / generate an exercise yourself</h3>
+    <div class="grid4 inline-style-38">
+      <div><label for="newExName" data-i18n="addName">Exercise name *</label><input type="text" id="newExName" placeholder="e.g. Leg Extension"></div>
+      <div><label for="newExDay" data-i18n="addDay">Training day</label><select id="newExDay"><option value="1" data-i18n="day1Opt">Day 1 · Legs</option><option value="2" data-i18n="day2Opt">Day 2 · Push</option><option value="3" data-i18n="day3Opt">Day 3 · Pull</option><option value="4" data-i18n="day4Opt">Day 4 · Shoulders &amp; Arms</option><option value="0" data-i18n="day0Opt">New day / ungrouped</option></select></div>
+      <div><label for="newExSetsReps" data-i18n="addSetsReps">Sets × Reps</label><div class="inline-style-39"><input type="number" id="newExSets" value="3" min="1" max="10" aria-label="Sets"><input type="text" id="newExReps" value="10" aria-label="Reps"></div></div>
+      <div><label for="newExWeight" data-i18n="addWeight">Starting weight (kg, optional)</label><input type="number" id="newExWeight" min="0" max="500" placeholder="e.g. 30"></div>
+    </div>
+    <div class="grid2 inline-style-40">
+      <div><label for="newExMuscle" data-i18n="addMuscle">Muscle / target (optional)</label><input type="text" id="newExMuscle" placeholder="e.g. Quads"></div>
+      <button class="btn" id="btnAddExercise" data-i18n="btnAddExercise">+ Add exercise &amp; generate its progression</button>
+    </div>
+  </section>
+
+  <!-- EXERCISE GUIDES — GIF DEMOS + YOUTUBE -->
+  <section class="card" id="guides">
+    <h2 data-i18n="guideTitle">🎬 Exercise Guides — Watch the Movement</h2>
+    <p class="sub" data-i18n="guideDesc">Every exercise in your split, with a looping animation so you can see the form before you lift — plus a YouTube tutorial for the full breakdown. Tap a day to filter, or search by name.</p>
+    <div class="inline-style-41"><input type="text" id="guideSearch" placeholder="Search guides: squat, row, curl..." aria-label="Search exercise guides" data-i18n-ph="guideSearchPh" class="inline-style-42"></div>
+    <div class="guide-filters" id="guideFilters" role="group" aria-label="Filter guides by day">
+      <button class="active" data-gfilter="all" data-i18n="filterAll">All exercises</button>
+      <button data-gfilter="main" data-i18n="filterMain">⭐ Main lifts</button>
+      <button data-gfilter="1">Day 1 · Legs</button>
+      <button data-gfilter="2">Day 2 · Push</button>
+      <button data-gfilter="3">Day 3 · Pull</button>
+      <button data-gfilter="4">Day 4 · Shoulders &amp; Arms</button>
+    </div>
+    <div class="guide-grid" id="guideGrid"></div>
+    <p data-i18n="guideNote" class="inline-style-43">Exercise animations are provided for form reference. Videos open on YouTube in a new tab. Always warm up and stop if you feel sharp pain.</p>
+  </section>
+
+  <!-- IMPORT / EXPORT -->
+  <section class="card" id="import">
+    <h2 data-i18n="importTitle">📁 Import &amp; Export</h2>
+    <p class="sub" data-i18n="importDesc">Import a plan file to auto-adjust your overload, including files with new exercises. Supports JSON and CSV.</p>
+    <div>
+      <div>
+        <div class="drop" id="dropZone">
+          <strong data-i18n="dropTitle">Drop your file here or tap to choose</strong>
+          <p data-i18n="dropHelp" class="inline-style-44">Works with BOTH formats — weights only, or weights + a list of new exercises</p>
+          <input type="file" id="fileInput" accept=".json,.csv,.txt" class="inline-style-45">
+          <div class="import-help">
+            <b data-i18n="importHelpTitle">Two file shapes are understood:</b><br>
+            <span data-i18n="importHelp1">1 · Weights only —</span> <code>{"squat":110,"bench":85,"deadlift":140,"ohp":55,"increase":2.5}</code><br>
+            <span data-i18n="importHelp2">2 · New exercises (generated anywhere) —</span> <code>{"exercises":[{"name":"Leg Extension","day":1,"sets":3,"reps":12,"weight":30,"muscle":"Quads"}]}</code><br>
+            <span data-i18n="importHelp3">CSV works too, one exercise per row: exercise,day,sets,reps,weight,muscle — then Leg Extension,1,3,12,30,Quads. Column names are flexible, days can be grouped, and a plain JSON list of exercises is fine. New exercises are added to your split, guides and progression.</span>
+          </div>
+        </div>
+        <div id="importResult" aria-live="polite" class="inline-style-46"></div>
+        <div class="inline-style-34">
+          <button class="btn" id="btnExportJson" data-i18n="btnJson">⬇ Export JSON</button>
+          <button class="btn secondary" id="btnExportCsv" data-i18n="btnCsv">⬇ Export CSV</button>
+          <button class="btn ghost" id="btnTemplate" data-i18n="btnTemplate">⬇ Download template</button>
+          <button class="btn ghost" id="btnTemplateExJson" data-i18n="btnTemplateExJson">⬇ Template: new exercises (JSON)</button>
+          <button class="btn ghost" id="btnTemplateExCsv" data-i18n="btnTemplateExCsv">⬇ Template: new exercises (CSV)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API EXERCISES -->
+  <section class="card">
+    <h2 data-i18n="exTitle">Exercise Library</h2>
+    <p class="sub" data-i18n="exDesc">Browse exercises to swap accessories while keeping your main lifts on the overload track.</p>
+    <div class="inline-style-41"><input type="text" id="exSearch" placeholder="Search: squat, bench, row..." data-i18n-ph="exSearchPh" class="inline-style-42"><button class="btn" id="btnExSearch" data-i18n="btnSearch">Search</button></div>
+    <div id="exStatus" data-i18n="exStatusStart" class="inline-style-47">Search for an exercise to get started.</div>
+    <div class="ex-list" id="exList"></div>
+  </section>
+
+  <!-- WHY PROGRESS STOPS -->
+  <section class="card" id="why">
+    <h2 data-i18n="whyTitle">Why Progress Stops — And How This Plan Fixes It</h2>
+    <p class="sub" data-i18n="whyDesc">Doing the same workout for months feels safe, but the body adapts. There are three common reasons progress stalls — this plan fixes all three.</p>
+    <div class="grid3" id="whyGrid"></div>
+  </section>
+
+  <!-- MEAL PLAN -->
+  <section class="card" id="meals">
+    <h2 data-i18n="mealTitle">🍽️ Meal Plan — Eat to Grow</h2>
+    <p class="sub" data-i18n="mealDesc">Training alone does not build muscle — food does. No expensive supplements needed: these are low-cost, everyday foods. Rotate Days A → B → C. Calorie and protein figures are approximate — check packet labels.</p>
+    <div class="kcal-grid" id="kcalGrid"></div>
+    <div class="grid3 inline-style-21" id="mealDays"></div>
+    <div class="grid2 inline-style-21">
+      <div>
+        <h3 data-i18n="proteinTitle">Cheapest protein — per 100 g</h3>
+        <table class="prot-table" id="proteinTable"></table>
+        <p data-i18n="proteinNote" class="inline-style-44">With 3–4 eggs a day plus lentils / chickpeas and soya or dried sprats, hitting your protein target is easy.</p>
+      </div>
+      <div>
+        <h3 data-i18n="shopTitle">Weekly shopping list</h3>
+        <ul class="tight inline-style-48" id="shopList"></ul>
+        <div class="note-box" data-i18n="moneyRule"><b>Save money:</b> Skip protein powder. Spend the same money on eggs, milk powder and soya — same protein, much cheaper. If your weight has not risen for 2 weeks, add ½ cup of rice or 1 extra banana a day.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIPS & COMMON MISTAKES -->
+  <section class="card" id="tips">
+    <h2 data-i18n="tipsTitle">💡 Tips &amp; Common Mistakes</h2>
+    <p class="sub" data-i18n="tipsDesc">What to do every week — and the mistakes (“wrongs”) that quietly stop progress. Every exercise guide above also shows its own common mistake.</p>
+    <div class="grid2">
+      <div>
+        <h3 data-i18n="tipsDoTitle">Do this — tips that work</h3>
+        <ul class="tip-list" id="tipsList"></ul>
+      </div>
+      <div>
+        <h3 data-i18n="tipsDontTitle">Avoid this — common mistakes</h3>
+        <ul class="wrong-list" id="wrongsList"></ul>
+      </div>
+    </div>
+    <div class="grid2 inline-style-20">
+      <div>
+        <h3 data-i18n="checkTitle">Every week — your checklist</h3>
+        <ul class="check-list" id="checkList"></ul>
+      </div>
+      <div>
+        <h3 data-i18n="warmTitle">Warm-up &amp; workout length</h3>
+        <p data-i18n="warmDesc" class="inline-style-49">Warm up 5 minutes first: jumping jacks, arm circles and 10 easy squats. Rest 60–90 seconds between sets. A full session takes about 45–60 minutes. Missed a day? Move it to the next day — do not drop the whole week.</p>
+        <div class="note-box" data-i18n="painNote"><b>About pain:</b> Muscle soreness the day after training is normal. Sharp joint pain is not — stop that exercise. If it lasts more than 2 weeks, see a doctor. This plan is general guidance, not medical advice.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="rulesTitle">Overload Rules That Keep You Safe</h2>
+    <div class="grid3">
+      <div><b data-i18n="rule1T">1. Form first</b><p data-i18n="rule1" class="inline-style-49">If reps break down, repeat the week. Do not add weight to bad form.</p></div>
+      <div><b data-i18n="rule2T">2. Deload is progress</b><p data-i18n="rule2" class="inline-style-49">Every 4th week drops to 90% — this is where your body actually adapts.</p></div>
+      <div><b data-i18n="rule3T">3. Track everything</b><p data-i18n="rule3" class="inline-style-49">Export your JSON each month and import it on any device to continue.</p></div>
+    </div>
+  </section>
+
+  <p class="footer" data-i18n="footer">Made for every lifter. Consult a coach or clinician if you have pain or a medical condition.</p>
+
+  <!-- Professional site footer -->
+  <footer class="site-footer" aria-label="Site footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <b>Gym Buddy</b>
+        <p>A 24-week progressive overload system for gym and home training — clear weekly targets, exercise guides with animations, meal plans, and a workout log that saves in your browser.</p>
+        <a class="footer-support" href="https://ko-fi.com/thilankalhara" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 4c1.5 0 1.5 2 3 2s1.5-2 3-2"/></svg>Support me on Ko-fi</a>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul class="footer-links">
+          <li><a href="#todayCard">Today's Workout</a></li>
+          <li><a href="#guides">Exercise Guides</a></li>
+          <li><a href="#meals">Meal Plan</a></li>
+          <li><a href="#phasesCard">The 4 Phases</a></li>
+          <li><a href="#import">Import / Export</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>About this site</h4>
+        <div class="footer-meta">
+          <div><b>Developer:</b> Thilan</div>
+          <div><b>Created:</b> <time datetime="2026-12-06">December 6, 2026</time></div>
+          <div><b>Version:</b> 24-Week Plan</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="footerYear">2026</span> <b>Thilan</b> — Gym Buddy. All rights reserved.</span>
+      <span>Developed by <b>Thilan</b> · Created on December 6, 2026</span>
+      <a class="footer-github" href="https://github.com/Thilankalhara" target="_blank" rel="noopener noreferrer" aria-label="Visit Thilankalhara on GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg><span>GitHub</span>
+      </a>
+    </div>
+  </footer>
+  </div><!-- /.main-col -->
+ </div><!-- /.layout -->
+</div>
+<button type="button" class="notes-toggle" id="btnNotesToggle" aria-label="Open my notes" aria-expanded="false" aria-controls="notesPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 13h8M8 17h6"/></svg><span data-notes-i18n="notesToggle">Notes</span> <span class="notes-badge" id="notesBadge"></span></button>
+<div class="notes-overlay" id="notesOverlay"></div>
+<div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie and save choice">
+  <p><b data-i18n="cookieTitle">Save your progress</b><br><span data-i18n="cookieDesc">Your weights, current week and preferences are saved on this device so your plan reloads where you left it. You can clear this at any time in Settings.</span></p>
+  <div class="inline-style-41"><button class="btn" id="btnCookieYes" data-i18n="cookieYes">Yes, save on this device</button><button class="btn ghost" id="btnCookieNo" data-i18n="cookieNo">No — this visit only</button></div>
+</div>
+<nav class="bottomnav" aria-label="Quick actions">
+  <a href="#todayCard"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg></span><span class="bn-label">Today</span></a>
+  <a href="#chooserCard"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></span><span class="bn-label">Chooser</span></a>
+  <a href="#builderCard"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9v6m4-9v12m10-12v12m4-9v6M7 12h10"/></svg></span><span class="bn-label">Plan</span></a>
+  <a href="#phasesCard"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span class="bn-label" data-i18n="bnWeeks">Weeks</span></a>
+  <a href="#import"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h6l2 2h8v14H4z"/><path d="M4 9h16"/></svg></span><span class="bn-label" data-i18n="bnFiles">Files</span></a>
+</nav>
+<div class="modal-overlay" id="settingsOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="inline-style-50">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg><span id="settingsTitle">Settings</span></h2>
+      <button class="btn ghost inline-style-51" id="btnCloseSettings" type="button" data-i18n="btnClose">✕ Close</button>
+    </div>
+    <div class="set-group">
+      <h3 data-set-i18n="setLang">🌐 Language / Select language</h3>
+      <label for="setLangSelect" data-i18n="lblLanguage" class="inline-style-52">Language</label>
+      <select id="setLangSelect">
+        <option value="en">English</option>
+        <option value="si">සිංහල (Sinhala)</option>
+        <option value="fr">Français (French)</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="ar">العربية (Arabic)</option>
+        <option value="es">Español (Spanish)</option>
+      </select>
+    </div>
+    <div class="set-group">
+      <h3 data-set-i18n="setTheme">🎨 Theme</h3>
+      <label for="setThemeSelect" data-i18n="lblTheme" class="inline-style-52">Theme</label>
+      <select id="setThemeSelect">
+        <option value="system" data-i18n="themeSystem">System (follow device)</option>
+        <option value="light" data-i18n="themeLight">Light</option>
+        <option value="dark" data-i18n="themeDark">Dark</option>
+      </select>
+    </div>
+    <div class="set-group">
+      <h3 data-set-i18n="setMode">🏋️ Workout type</h3>
+      <label for="setModeSelect" data-i18n="lblWorkout" class="inline-style-52">Workout</label>
+      <select id="setModeSelect">
+        <option value="gym">Gym — weights &amp; machines</option>
+        <option value="home">Home — bodyweight, no equipment</option>
+      </select>
+    </div>
+    <div class="set-group">
+      <h3 data-set-i18n="setFiles">📁 Import / Export</h3>
+      <div class="set-btns">
+        <button class="btn" id="setExportJson" type="button" data-i18n="btnJson">⬇ Export JSON</button>
+        <button class="btn secondary" id="setExportCsv" type="button" data-i18n="btnCsv">⬇ Export CSV</button>
+        <label class="btn ghost inline-style-53" for="setImportInput" data-i18n="setImportBtn">⬆ Import a file</label>
+        <input type="file" id="setImportInput" accept=".json,.csv,.txt" hidden>
+        <button class="btn ghost" id="setGoImport" type="button" data-i18n="setGoImport">Open full Import / Export ↓</button>
+      </div>
+      <p data-i18n="setFilesDesc" class="inline-style-54">Import JSON / CSV with your weights — or with brand-new exercises — and the plan rebuilds. Works in Gym and Home mode.</p>
+    </div>
+    <div class="set-group">
+      <h3 data-set-i18n="setCookies">🍪 Cookies &amp; saved data</h3>
+      <p id="setSaveInfo" data-i18n="setSaveInfo" class="inline-style-55">Your plan, language, theme and workout type are saved in this browser so everything reloads where you left it.</p>
+      <div class="set-btns">
+        <button class="btn ghost" id="setSaveOn" type="button" data-i18n="setAllow">✓ Allow saving</button>
+        <button class="btn ghost" id="setSaveOff" type="button" data-i18n="setVisitOnly">This visit only</button>
+        <button class="btn ghost inline-style-56" id="setClearData" type="button" data-i18n="setClear">🧹 Clean cookies &amp; clear all saved data</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="index-app.js"></script>
+</body>
+</html>
