@@ -21,7 +21,7 @@ Gym Buddy is a responsive static web app: no account, framework, build step, or 
 - Deload weeks and recurring training cycles.
 - Workout chooser, exercise guides, animations, and video links.
 - Workout history, notes, custom exercises, and JSON import/export.
-- Meal-planning and training guidance.
+- Country-based budget meal ideas and personalized adult calorie/protein estimates; no live local prices.
 - English, Sinhala, French, Tamil, Arabic (RTL), and Spanish.
 - Responsive interface with a green theme and keyboard focus styles.
 
@@ -74,6 +74,8 @@ Keep each HTML page beside its matching CSS and JavaScript files.
 ### Research-informed training
 
 The home plan uses research-informed exercises and progressive overload based on logged performance. Sources: [Currier et al. (2023)](https://pubmed.ncbi.nlm.nih.gov/37414459/), [Schoenfeld et al. (2017)](https://pubmed.ncbi.nlm.nih.gov/27433992/), and [ACSM progression models](https://pubmed.ncbi.nlm.nih.gov/19204579/).
+
+The meal planner offers a country chooser covering its country and territory list, then suggests budget-friendly foods from that country's broad region. It uses the Plan Builder profile and selected activity level for adult calorie and protein starting estimates, based on the [Mifflin–St Jeor equation](https://pubmed.ncbi.nlm.nih.gov/2305711/) and an exercise protein target informed by [ISSN guidance](https://pubmed.ncbi.nlm.nih.gov/28642676/). Food ideas are regional, not a country-specific price database; prices and availability are not live. Targets are estimates, not medical advice.
 
 Building a replacement plan asks for confirmation first. If confirmed, the current week, workout history, and imported exercises are cleared; notes and preferences are kept. Invalid or out-of-range numeric entries are rejected before the plan is rebuilt.
 
