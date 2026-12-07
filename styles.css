@@ -467,3 +467,16 @@ input,select,textarea{font-size:16px}
 .inline-style-75.inline-style-75{font-size:13.5px;margin:6px 0 0}
 .inline-style-76.inline-style-76{font-size:13.5px;color:var(--muted);margin:12px 0 0}
 .inline-style-77.inline-style-77{font-weight:700;margin:12px 0 0}
+
+@media(max-width:700px){.topnav{display:none}.topbar{grid-template-areas:"brand" "actions"}}
+@media(max-width:540px){
+  .brand{gap:8px}
+  .brand .mark{width:38px;height:38px;font-size:20px}
+  .brand span{font-size:11px}
+  .topbar-actions{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .topbar-actions>.build-plan-cta,.topbar-actions>.save-pill{grid-column:1/-1}
+  .topbar-actions>.build-plan-cta{width:100%;min-height:44px;padding:8px 12px;font-size:14px}
+  .topbar-actions>.support-btn,.topbar-actions>.settings-btn{width:100%;min-height:44px;padding:8px 10px;font-size:14px}
+  .topbar-actions>.save-pill{justify-content:center;min-height:34px;padding:6px 10px;font-size:12px}
+  .topbar-actions .build-plan-cta svg,.topbar-actions .support-btn svg,.topbar-actions .settings-btn svg{width:17px;height:17px}
+}
