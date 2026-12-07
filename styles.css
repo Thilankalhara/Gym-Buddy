@@ -179,6 +179,10 @@ input:focus,select:focus,button:focus-visible{outline:3px solid rgba(230,74,25,.
 .set-group h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;color:var(--muted)}
 .set-group select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
 .set-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.important-warning{color:#B3261E;font-weight:600}
+@media(prefers-color-scheme:dark){.important-warning{color:#FF8A80}}
+:root[data-theme="dark"] .important-warning{color:#FF8A80}
+:root[data-theme="light"] .important-warning{color:#B3261E}
 /* Gym / Home mode switch */
 .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:540px){.mode-switch{grid-template-columns:1fr}}
