@@ -627,8 +627,18 @@ function applyLang(lang){state.lang=lang;document.documentElement.lang=lang;docu
 document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.lang)));
 ['inSquat','inBench','inDead','inOhp','inInc'].forEach(id=>$(id).addEventListener('input',syncFromInputs));
 $('phaseSelect').addEventListener('change',e=>{state.phase=+e.target.value;renderPhases();renderWeeks()});
-$('btnReset').addEventListener('click',()=>{$('inSquat').value=60;$('inBench').value=40;$('inDead').value=80;$('inOhp').value=25;$('inInc').value=2.5;syncFromInputs();toast('Reset to starter defaults')});
-$('btnSample').addEventListener('click',()=>{$('inSquat').value=110;$('inBench').value=85;$('inDead').value=140;$('inOhp').value=55;$('inInc').value=3;syncFromInputs();toast('Sample data loaded: 110 / 85 / 140 / 55 kg')});
+$('btnReset').addEventListener('click',()=>{
+  const values={inSquat:60,inBench:40,inDead:80,inOhp:25,inInc:2.5};
+  if(Object.keys(values).some(id=>parseFloat($(id).value)!==values[id])&&!confirmImportantAction('resetWeights'))return;
+  Object.keys(values).forEach(id=>$(id).value=values[id]);
+  syncFromInputs();toast('Reset to starter defaults');
+});
+$('btnSample').addEventListener('click',()=>{
+  const values={inSquat:110,inBench:85,inDead:140,inOhp:55,inInc:3};
+  if(Object.keys(values).some(id=>parseFloat($(id).value)!==values[id])&&!confirmImportantAction('sampleWeights'))return;
+  Object.keys(values).forEach(id=>$(id).value=values[id]);
+  syncFromInputs();toast('Sample data loaded: 110 / 85 / 140 / 55 kg');
+});
 function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click()}
 function getData(){return {app:'strong-in-6-months',version:2,squat:state.squat,bench:state.bench,deadlift:state.dead,ohp:state.ohp,increase:state.inc,language:state.lang,week:state.week,phase:state.phase,mode:state.mode,pbMode:state.pbMode||state.mode,trainingType:(state.pbMode||state.mode)==='home'?'bodyweight':'gym',theme:state.theme,cycle:state.cycle||1,profile:state.profile||null,mealCountry:state.mealCountry,planEnd:{squat:calc(state.squat,23,state.inc),bench:calc(state.bench,23,state.inc),deadlift:calc(state.dead,23,state.inc),ohp:calc(state.ohp,23,state.inc)},exercises:state.custom.map(c=>({name:c.name,day:c.dayLabel||c.day,sets:c.sets,reps:c.reps,weight:c.weight||0,endWeight:c.weight?calc(c.weight,23,state.inc):0,muscle:c.muscle||''})),exported:new Date().toISOString()}}
 $('btnExportJson').addEventListener('click',()=>download('progressive-overload-plan.json',JSON.stringify(getData(),null,2),'application/json'));
@@ -856,13 +866,15 @@ function renderCustom(){
   const groups={};
   list.forEach(c=>{const k=dayTitleFor(c);(groups[k]=groups[k]||[]).push(c)});
   grid.innerHTML=Object.keys(groups).map(k=>`<div class="workout"><h4>${k}</h4><ul>${groups[k].map(c=>`<li><b>${esc(c.name)}</b> — ${c.sets} × ${esc(c.reps)}${c.weight?' @ '+c.weight+' kg':''}${c.muscle?' · '+esc(c.muscle):''}<button class="remove-btn" data-remove-custom="${c.id}" aria-label="Remove ${esc(c.name)}">✕ Remove</button><span class="ex-links"><a href="#guides">🎬 Guide</a><a href="${ytSearch('how to '+c.name+' proper form')}" target="_blank" rel="noopener">▶ Video</a></span></li>`).join('')}</ul></div>`).join('');
-  grid.querySelectorAll('[data-remove-custom]').forEach(b=>b.addEventListener('click',()=>{state.custom=state.custom.filter(c=>c.id!==b.dataset.removeCustom);syncFromInputs();renderCustom();renderSplit();renderGuides();toast('Exercise removed')}));
+  grid.querySelectorAll('[data-remove-custom]').forEach(b=>b.addEventListener('click',()=>{if(!confirmImportantAction('removeImported'))return;state.custom=state.custom.filter(c=>c.id!==b.dataset.removeCustom);syncFromInputs();renderCustom();renderSplit();renderGuides();toast('Exercise removed')}));
   const weighted=list.filter(c=>c.weight>0);
   if(prog)prog.innerHTML=weighted.length?`<h3 class="inline-style-29">24-week progression for your imported exercises</h3><p class="inline-style-62">Same overload rule as your main lifts: +${state.inc}% most weeks, −10% deload every 4th week. Week 23 is the peak.</p><div class="table-scroll"><table class="custom-prog"><thead><tr><th>Exercise</th><th>Week 1</th><th>Week 6</th><th>Week 12</th><th>Week 18</th><th>Week 23 · Peak</th></tr></thead><tbody>${weighted.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${calc(c.weight,1,state.inc)} kg</td><td>${calc(c.weight,6,state.inc)} kg</td><td>${calc(c.weight,12,state.inc)} kg</td><td>${calc(c.weight,18,state.inc)} kg</td><td><b>${calc(c.weight,23,state.inc)} kg</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="inline-style-63">Tip: imported exercises with a starting weight also get a full 24-week progression table here. Add a weight when you import or add them.</p>';
   if(act)act.innerHTML='<button class="btn ghost" id="btnClearCustom">Clear all imported exercises</button>';
-  const cc=$('btnClearCustom');if(cc)cc.addEventListener('click',()=>{state.custom=[];syncFromInputs();renderCustom();renderSplit();renderGuides();toast('Imported exercises cleared')});
+  const cc=$('btnClearCustom');if(cc)cc.addEventListener('click',()=>{if(!confirmImportantAction('clearImported'))return;state.custom=[];syncFromInputs();renderCustom();renderSplit();renderGuides();toast('Imported exercises cleared')});
 }
 function loadSampleExercises(){
+  const hasExistingSamples=SAMPLE_EXERCISES.some(sample=>state.custom.some(current=>normName(current.name)===normName(sample.name)));
+  if(hasExistingSamples&&!confirmImportantAction('sampleExercises'))return;
   const res=applyImported({},SAMPLE_EXERCISES.map(x=>sanitizeCustom(Object.assign({},x))), 'the built-in sample');
   if(res)toast('✨ Sample new exercises loaded — see them above, in your split and in Guides');
 }
@@ -1319,7 +1331,7 @@ function renderLogHistory(){
     const exercises=Array.isArray(l.exercises)?l.exercises:[];
     return `<div class="log-item"><div class="inline-style-69"><h4>${esc(dObj?fmtDateObj(dObj):l.date)}</h4><button type="button" class="remove-btn" data-log-del="${esc(l.id)}" aria-label="Delete this log">✕</button></div><p class="inline-style-70">${esc(dayName||('Day '+l.day))} · ${l.mode==='home'?'🏠 Home':'🏋️ Gym'} · ${esc(TT('week'))} ${esc(l.week||state.week)}</p><ul>${exercises.map(x=>{x=x&&typeof x==='object'?x:{};const sets=Array.isArray(x.sets)?x.sets:[];return `<li><b>${esc(x.custom?x.name:locItemName(x.name))}</b> — ${esc(x.target||'')}${x.weight?' @ '+esc(x.weight)+' kg':''} · ${esc(TT('set'))}: ${sets.map(esc).join(', ')} (${esc(x.doneSets||0)}/${sets.length} ${esc(TT('setsDone'))} · ${esc(x.totalReps||0)} ${esc(TT('totalReps'))})</li>`}).join('')}</ul></div>`;
   }).join('');
-  box.querySelectorAll('[data-log-del]').forEach(b=>b.addEventListener('click',()=>{state.logs=state.logs.filter(l=>l.id!==b.dataset.logDel);scheduleSave();saveNow(false);renderLogHistory();toast(TT('logDeleted'))}));
+  box.querySelectorAll('[data-log-del]').forEach(b=>b.addEventListener('click',()=>{if(!confirmImportantAction('deleteLog'))return;state.logs=state.logs.filter(l=>l.id!==b.dataset.logDel);scheduleSave();saveNow(false);renderLogHistory();toast(TT('logDeleted'))}));
 }
 function initToday(){
   todayDateInit();
@@ -1339,7 +1351,7 @@ function initToday(){
   });
   const sb=$('btnSaveToday');if(sb)sb.addEventListener('click',saveTodayLog);
   const eb=$('btnExportLogs');if(eb)eb.addEventListener('click',()=>download('workout-logs.json',JSON.stringify({exported:new Date().toISOString(),logs:state.logs},null,2),'application/json'));
-  const cb=$('btnClearLogs');if(cb)cb.addEventListener('click',()=>{state.logs=[];scheduleSave();saveNow(false);renderLogHistory();toast(TT('confirmClear'))});
+  const cb=$('btnClearLogs');if(cb)cb.addEventListener('click',()=>{if(!(state.logs||[]).length){toast(TT('historyEmpty'));return}if(!confirmImportantAction('clearLogs'))return;state.logs=[];scheduleSave();saveNow(false);renderLogHistory();toast(TT('confirmClear'))});
   fetchOnlineDate();
 }
 initToday();
@@ -1710,6 +1722,7 @@ function renderNotes(){
       const panel=$('notesPanel');if(panel&&window.innerWidth>1020)panel.scrollTop=0;
     }
     else if(act==='del'){
+      if(!confirmImportantAction('deleteNote'))return;
       state.notes=(state.notes||[]).filter(v=>v.id!==id);
       if(state.noteEditing===id)resetNoteForm();
       persistNotes();renderNotes();toast(NT('noteDeleted'));
@@ -1723,6 +1736,7 @@ function renderNotes(){
   });
   const clrBtn=$('btnClearNotes');if(clrBtn)clrBtn.addEventListener('click',()=>{
     if(!(state.notes||[]).length){toast(NT('noNotesClear'));return}
+    if(!confirmImportantAction('clearNotes'))return;
     state.notes=[];resetNoteForm();persistNotes();renderNotes();toast(NT('allCleared'));
   });
   /* Notes stay hidden until requested on every screen size. */
@@ -1765,6 +1779,78 @@ function renderCycleInfo(){
   const b=$('btnNextCycle');if(b)b.textContent=BT('nextBtn')+' — '+BT('cycleWord')+' '+(c+1)+' ('+BT('monthsWord')+' '+(m1+6)+'–'+(m2+6)+')';
 }
 function pbClamp(v,a,b){v=+v;if(isNaN(v))v=a;return Math.min(b,Math.max(a,v))}
+const IMPORTANT_ACTION_CONFIRMATIONS={
+  en:{
+    deleteNote:"Delete this note? It cannot be recovered.",
+    clearNotes:"Clear all notes and the current note draft? This cannot be undone. Continue?",
+    deleteLog:"Delete this workout log? It cannot be recovered.",
+    clearLogs:"Clear all workout history? Every saved workout log will be removed. This cannot be undone. Continue?",
+    removeImported:"Remove this imported exercise from your plan? This cannot be undone. Continue?",
+    clearImported:"Remove all imported exercises from your plan? This cannot be undone. Continue?",
+    resetWeights:"Reset your lift weights and weekly increase to starter defaults? Current values will be replaced. Continue?",
+    sampleWeights:"Load sample values? Your current lift weights and weekly increase will be replaced. Continue?",
+    sampleExercises:"Load sample exercises? Matching imported exercises will be updated. Continue?"
+  },
+  si:{
+    deleteNote:"මෙම සටහන මකන්නද? එය නැවත ලබාගත නොහැක.",
+    clearNotes:"සියලුම සටහන් සහ දැනට ලියන සටහන මකන්නද? මෙය ආපසු හැරවිය නොහැක. ඉදිරියට යන්නද?",
+    deleteLog:"මෙම ව්‍යායාම සටහන මකන්නද? එය නැවත ලබාගත නොහැක.",
+    clearLogs:"සුරකින ලද සියලුම ව්‍යායාම ඉතිහාසය මකන්නද? මෙය ආපසු හැරවිය නොහැක. ඉදිරියට යන්නද?",
+    removeImported:"මෙම import කළ ව්‍යායාමය සැලැස්මෙන් ඉවත් කරන්නද? මෙය ආපසු හැරවිය නොහැක. ඉදිරියට යන්නද?",
+    clearImported:"සියලුම import කළ ව්‍යායාම සැලැස්මෙන් ඉවත් කරන්නද? මෙය ආපසු හැරවිය නොහැක. ඉදිරියට යන්නද?",
+    resetWeights:"බර සහ සතිපතා වැඩිවීම ආරම්භක අගයන්ට reset කරන්නද? දැනට ඇති අගයන් මාරු වේ. ඉදිරියට යන්නද?",
+    sampleWeights:"Sample අගයන් පූරණය කරන්නද? දැනට ඇති බර සහ සතිපතා වැඩිවීම මාරු වේ. ඉදිරියට යන්නද?",
+    sampleExercises:"Sample ව්‍යායාම පූරණය කරන්නද? එකම නම ඇති import කළ ව්‍යායාම යාවත්කාලීන වේ. ඉදිරියට යන්නද?"
+  },
+  fr:{
+    deleteNote:"Supprimer cette note ? Elle ne pourra pas être récupérée.",
+    clearNotes:"Effacer toutes les notes et le brouillon en cours ? Cette action est irréversible. Continuer ?",
+    deleteLog:"Supprimer cette séance de l’historique ? Elle ne pourra pas être récupérée.",
+    clearLogs:"Effacer tout l’historique ? Toutes les séances enregistrées seront supprimées. Cette action est irréversible. Continuer ?",
+    removeImported:"Retirer cet exercice importé du programme ? Cette action est irréversible. Continuer ?",
+    clearImported:"Retirer tous les exercices importés du programme ? Cette action est irréversible. Continuer ?",
+    resetWeights:"Rétablir les poids et l’augmentation hebdomadaire par défaut ? Les valeurs actuelles seront remplacées. Continuer ?",
+    sampleWeights:"Charger les valeurs d’exemple ? Vos poids et votre augmentation hebdomadaire actuels seront remplacés. Continuer ?",
+    sampleExercises:"Charger les exercices d’exemple ? Les exercices importés portant le même nom seront mis à jour. Continuer ?"
+  },
+  ta:{
+    deleteNote:"இந்த குறிப்பை நீக்கவா? இதை மீட்டெடுக்க முடியாது.",
+    clearNotes:"அனைத்து குறிப்புகளையும் தற்போதைய வரைவையும் அழிக்கவா? இதை மீட்டெடுக்க முடியாது. தொடரவா?",
+    deleteLog:"இந்த workout பதிவை நீக்கவா? இதை மீட்டெடுக்க முடியாது.",
+    clearLogs:"சேமித்த அனைத்து workout வரலாற்றையும் அழிக்கவா? இதை மீட்டெடுக்க முடியாது. தொடரவா?",
+    removeImported:"இந்த import செய்த பயிற்சியை திட்டத்திலிருந்து நீக்கவா? இதை மீட்டெடுக்க முடியாது. தொடரவா?",
+    clearImported:"அனைத்து import செய்த பயிற்சிகளையும் திட்டத்திலிருந்து நீக்கவா? இதை மீட்டெடுக்க முடியாது. தொடரவா?",
+    resetWeights:"எடைகளையும் வாராந்திர அதிகரிப்பையும் தொடக்க மதிப்புகளுக்கு மாற்றவா? தற்போதைய மதிப்புகள் மாற்றப்படும். தொடரவா?",
+    sampleWeights:"மாதிரி மதிப்புகளை ஏற்றவா? தற்போதைய எடைகளும் வாராந்திர அதிகரிப்பும் மாற்றப்படும். தொடரவா?",
+    sampleExercises:"மாதிரி பயிற்சிகளை ஏற்றவா? அதே பெயருள்ள import செய்த பயிற்சிகள் புதுப்பிக்கப்படும். தொடரவா?"
+  },
+  ar:{
+    deleteNote:"هل تريد حذف هذه الملاحظة؟ لا يمكن استعادتها.",
+    clearNotes:"هل تريد حذف كل الملاحظات والمسودة الحالية؟ لا يمكن التراجع عن ذلك. متابعة؟",
+    deleteLog:"هل تريد حذف سجل هذا التمرين؟ لا يمكن استعادته.",
+    clearLogs:"هل تريد حذف سجل التمارين بالكامل؟ ستُحذف كل السجلات المحفوظة نهائيًا. متابعة؟",
+    removeImported:"هل تريد إزالة هذا التمرين المستورد من خطتك؟ لا يمكن التراجع عن ذلك. متابعة؟",
+    clearImported:"هل تريد إزالة كل التمارين المستوردة من خطتك؟ لا يمكن التراجع عن ذلك. متابعة؟",
+    resetWeights:"هل تريد إعادة الأوزان والزيادة الأسبوعية إلى القيم الافتراضية؟ ستُستبدل القيم الحالية. متابعة؟",
+    sampleWeights:"هل تريد تحميل قيم العينة؟ ستُستبدل أوزانك الحالية والزيادة الأسبوعية. متابعة؟",
+    sampleExercises:"هل تريد تحميل تمارين العينة؟ ستُحدّث التمارين المستوردة التي لها الاسم نفسه. متابعة؟"
+  },
+  es:{
+    deleteNote:"¿Eliminar esta nota? No se podrá recuperar.",
+    clearNotes:"¿Borrar todas las notas y el borrador actual? No se puede deshacer. ¿Continuar?",
+    deleteLog:"¿Eliminar este registro de entrenamiento? No se podrá recuperar.",
+    clearLogs:"¿Borrar todo el historial? Se eliminarán todos los entrenamientos guardados. No se puede deshacer. ¿Continuar?",
+    removeImported:"¿Quitar este ejercicio importado del plan? No se puede deshacer. ¿Continuar?",
+    clearImported:"¿Quitar todos los ejercicios importados del plan? No se puede deshacer. ¿Continuar?",
+    resetWeights:"¿Restablecer los pesos y el aumento semanal a los valores iniciales? Se reemplazarán los valores actuales. ¿Continuar?",
+    sampleWeights:"¿Cargar valores de ejemplo? Se reemplazarán tus pesos actuales y el aumento semanal. ¿Continuar?",
+    sampleExercises:"¿Cargar ejercicios de ejemplo? Se actualizarán los ejercicios importados con el mismo nombre. ¿Continuar?"
+  }
+};
+function confirmImportantAction(action){
+  const messages=IMPORTANT_ACTION_CONFIRMATIONS[state.lang]||IMPORTANT_ACTION_CONFIRMATIONS.en;
+  return confirm(messages[action]||IMPORTANT_ACTION_CONFIRMATIONS.en[action]);
+}
 const PLAN_REBUILD_CONFIRMATIONS={
   en:"Building a new plan will reset your current week and clear workout history and imported exercises. Your notes and preferences will be kept. Continue?",
   si:"නව සැලැස්මක් සෑදීමෙන් වත්මන් සතිය reset කර workout history සහ import කළ exercises මැකේ. ඔබේ notes සහ preferences රැකේ. ඉදිරියට යන්නද?",
