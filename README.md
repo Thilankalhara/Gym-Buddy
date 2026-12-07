@@ -8,7 +8,7 @@
 ![CSS3](https://img.shields.io/badge/CSS3-blue?logo=css3&logoColor=white)
 ![Vanilla JavaScript](https://img.shields.io/badge/JavaScript-vanilla-yellow?logo=javascript&logoColor=black)
 
-**GitHub Pages:** Expected URL after deployment: [https://thilankalhara.github.io/Gym-Buddy/](https://thilankalhara.github.io/Gym-Buddy/)
+**Live app:** [Gym Buddy on GitHub Pages](https://thilankalhara.github.io/Gym-Buddy/)
 
 Gym Buddy is a responsive static web app: no account, framework, build step, or paid API key is required. Choose gym or bodyweight training, build a plan around your profile, and track workouts in your browser.
 
@@ -90,8 +90,7 @@ Before the first deployment, a repository administrator must open
 **Settings → Pages** and set the source to **GitHub Actions**. The workflow
 cannot enable Pages itself: GitHub does not allow the default `GITHUB_TOKEN`
 to create the Pages site. Once Pages is enabled, pushes to `main` run the
-included workflow and publish the repository root. The site should be
-available at:
+included workflow and publish the repository root. The live site is available at:
 <https://thilankalhara.github.io/Gym-Buddy/>
 
 ## License
