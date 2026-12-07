@@ -565,7 +565,18 @@ function mealRegionKey(code){
   return Object.keys(MEAL_REGION_CODES).find(key=>MEAL_REGION_CODES[key].includes(code))||'global';
 }
 function calculateMealTargets(){
-  const profile=state.profile;
+  const ageField=$('pbAge'),heightField=$('pbHeight'),weightField=$('pbWeight');
+  let profile=state.profile;
+  if(ageField&&heightField&&weightField){
+    profile={
+      age:Number(ageField.value),
+      heightCm:Number(heightField.value),
+      weightKg:Number(weightField.value),
+      sex:($('pbSex')||{}).value||'male',
+      goal:($('pbGoal')||{}).value||'muscle'
+    };
+    if(!Number.isFinite(profile.age)||!Number.isFinite(profile.heightCm)||!Number.isFinite(profile.weightKg)||profile.age<10||profile.age>90||profile.heightCm<120||profile.heightCm>230||profile.weightKg<30||profile.weightKg>250)return null;
+  }
   if(!profile)return null;
   const age=Number(profile.age),weight=Number(profile.weightKg),height=Number(profile.heightCm);
   if(!Number.isFinite(age)||!Number.isFinite(weight)||!Number.isFinite(height)||age<19||age>78||weight<=0||height<=0)return {unsupported:true};
@@ -629,6 +640,10 @@ function renderContent(){
   if(country)country.addEventListener('change',()=>{state.mealCountry=COUNTRY_CODES.includes(country.value)?country.value:'LK';renderMealPlan(CONTENT_I18N[state.lang]||CONTENT_I18N.en);scheduleSave()});
   const activity=$('mealActivity');
   if(activity)activity.addEventListener('change',()=>{state.mealActivity=Object.prototype.hasOwnProperty.call(MEAL_ACTIVITY,activity.value)?activity.value:'moderate';renderMealPlan(CONTENT_I18N[state.lang]||CONTENT_I18N.en);scheduleSave()});
+  ['pbAge','pbHeight','pbWeight','pbSex','pbGoal'].forEach(id=>{
+    const input=$(id);
+    if(input)input.addEventListener(input.tagName==='SELECT'?'change':'input',()=>renderMealPlan(CONTENT_I18N[state.lang]||CONTENT_I18N.en));
+  });
 })();
 const HTML_KEYS=['homeRuleNote','moneyRule','painNote'];
 function applyLang(lang){state.lang=lang;document.documentElement.lang=lang;document.documentElement.dir=(lang==='ar'?'rtl':'ltr');const d=Object.assign({},I18N[lang]||I18N.en,GUIDE_I18N[lang]||GUIDE_I18N.en,FULL_I18N[lang]||FULL_I18N.en);document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(d[k]){if(HTML_KEYS.includes(k))el.innerHTML=d[k];else el.textContent=d[k]}});document.querySelectorAll('[data-i18n-ph]').forEach(el=>{const k=el.getAttribute('data-i18n-ph');if(d[k])el.setAttribute('placeholder',d[k])});const bd=BASE_I18N[lang]||BASE_I18N.en;document.querySelectorAll('[data-base-i18n]').forEach(el=>{const k=el.getAttribute('data-base-i18n');if(bd[k]) el.textContent=bd[k]});const cd=CUSTOM_I18N[lang]||CUSTOM_I18N.en;document.querySelectorAll('[data-custom-i18n]').forEach(el=>{const k=el.getAttribute('data-custom-i18n');if(cd[k]) el.textContent=cd[k]});document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));try{if(typeof applySettingsLang==='function')applySettingsLang(lang)}catch(e){} renderContent();if(typeof renderPhases==='function'){renderPhases();renderWeeks();renderSplit();renderGuides()}if(typeof renderTodayTexts==='function')renderTodayTexts();if(typeof renderToday==='function')renderToday();if(typeof renderLogHistory==='function')renderLogHistory();if(typeof renderNotesTexts==='function')renderNotesTexts();if(typeof renderNotes==='function')renderNotes();try{if(typeof renderChooserTexts==='function')renderChooserTexts();if(typeof renderChooser==='function')renderChooser()}catch(e){} try{if(typeof renderBuilderTexts==='function')renderBuilderTexts();if(typeof renderCycleInfo==='function')renderCycleInfo();if(typeof syncBuilderMode==='function')syncBuilderMode()}catch(e){} if(typeof syncWeek==='function')syncWeek();try{if(window.__heroSliderSetLang)window.__heroSliderSetLang()}catch(e){} try{if(window.__lastExList&&typeof showEx==='function')showEx(window.__lastExList)}catch(e){} scheduleSave()}

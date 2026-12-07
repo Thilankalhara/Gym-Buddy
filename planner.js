@@ -14,7 +14,7 @@ ta:{baseTitle:"🎯 Baseline Checker — உங்கள் தொடக்க �
 ar:{baseTitle:"🎯 فاحص الأساس — اعرف نقطة بدايتك",baseDesc:"جديد هنا أو غير متأكد من أين تبدأ؟ أدخل مجموعة صعبة حديثة لكل تمرين — الوزن الذي رفعته وعدد التكرارات. نقدّر أقصى وزن لك (1RM) ونقيّم مستواك ونقترح أوزان بداية آمنة للخطة أدناه.",baseWeight:"وزن الاختبار (كجم)",baseReps:"التكرارات",baseExp:"خبرة التدريب",baseCheck:"افحص أساسي",baseNote:"استخدم مجموعة حديثة قريبة من الفشل بتقنية جيدة. التقديرات بمعادلة Epley وهي دليل فقط — ابدأ أخف عند الشك."},
 es:{baseTitle:"🎯 Comprobador Inicial — Encuentra tu punto de partida",baseDesc:"¿Nuevo o no sabes por dónde empezar? Ingresa una serie dura reciente de cada ejercicio: el peso levantado y las repeticiones. Estimamos tu 1RM, evaluamos tu nivel y sugerimos pesos iniciales seguros para el plan.",baseWeight:"Peso de prueba (kg)",baseReps:"Reps",baseExp:"Experiencia de entrenamiento",baseCheck:"Comprobar mi base",baseNote:"Usa una serie reciente cercana al fallo con buena técnica. Estimaciones con la fórmula de Epley, solo como guía: empieza más ligero si dudas."}
 };
-let state={mode:'gym',pbMode:'gym',theme:'system',lang:'en',squat:60,bench:40,dead:80,ohp:25,inc:2.5,phase:0,week:1,custom:[],logs:[],notes:[],todayDay:1,todayDateStr:'',todayDateObj:null,chooserCat:'chest',profile:null,cycle:1,programId:'fullbody-v1'};
+let state={mode:'gym',pbMode:'gym',theme:'system',lang:'en',squat:60,bench:40,dead:80,ohp:25,inc:2.5,phase:0,week:1,custom:[],logs:[],notes:[],todayDay:1,todayDateStr:'',todayDateObj:null,chooserCat:'chest',profile:null,cycle:1,programId:'fullbody-v1',mealCountry:'LK'};
 /* Declared up-front (not in the Today section at the bottom of this script):
    early init code below calls refreshTodayWeights()/renderToday() through
    typeof guards, and reading a later `let` before its declaration throws a
@@ -373,7 +373,7 @@ function guideFor(item){
 function renderSplit(){const splitSrc=(state.mode==='home'?HOME_SPLIT:split);$('splitGrid').innerHTML=splitSrc.map((s,di)=>{const extra=(state.custom||[]).filter(c=>c.day===di+1).map(c=>`${esc(c.name)} ${c.sets}×${esc(c.reps)}${c.weight?' @ '+c.weight+' kg':''} — ${esc((typeof T==='function')?T('wkImported'):'imported')}`);const items=s.items.map(i=>{const p=prescribedExercise(i,state.week,state.mode);return {t:locSplitItem(p.name+' '+p.sets+'×'+p.repsStr),raw:i}}).concat(extra.map(x=>({t:null,raw:x})));const title=(typeof dayTitle==='function'&&dayTitle(di))?dayTitle(di):s.day;return `<div class="workout"><h4>${esc(title)}</h4><ul>${items.map(it=>{const i=it.raw;const base=String(i).split(' — ')[0].split(' 3×')[0].split(' 4×')[0];const g=guideFor(i);const yt=ytSearch('how to '+(g?g.name:base)+' proper form');const links=g?`<span class="ex-links"><a href="#guides" title="See the animated guide">${esc((typeof T==='function')?T('wkGuide'):'🎬 GIF')}</a><a href="${yt}" target="_blank" rel="noopener" title="Watch a tutorial on YouTube">${esc((typeof T==='function')?T('wkVideo'):'▶ Video')}</a></span>`:`<span class="ex-links"><a href="${yt}" target="_blank" rel="noopener" title="Watch a tutorial on YouTube">${esc((typeof T==='function')?T('wkVideo'):'▶ Video')}</a></span>`;return `<li>${it.t!==null?esc(it.t):i}${links}</li>`}).join('')}</ul></div>`}).join('')}
 function setSaveStatus(txt){const el=$('saveStatus');if(el)el.textContent=txt}
 function saveNow(showToast){
-  const payload=JSON.stringify({squat:state.squat,bench:state.bench,deadlift:state.dead,ohp:state.ohp,increase:state.inc,language:state.lang,week:state.week,phase:state.phase,mode:state.mode,pbMode:state.pbMode||state.mode,trainingType:(state.pbMode||state.mode)==='home'?'bodyweight':'gym',theme:state.theme,customExercises:state.custom,workoutLogs:state.logs,notes:state.notes,todayDay:state.todayDay,chooserCat:state.chooserCat,profile:state.profile,cycle:state.cycle,programId:state.programId,savedAt:new Date().toISOString()});
+  const payload=JSON.stringify({squat:state.squat,bench:state.bench,deadlift:state.dead,ohp:state.ohp,increase:state.inc,language:state.lang,week:state.week,phase:state.phase,mode:state.mode,pbMode:state.pbMode||state.mode,trainingType:(state.pbMode||state.mode)==='home'?'bodyweight':'gym',theme:state.theme,customExercises:state.custom,workoutLogs:state.logs,notes:state.notes,todayDay:state.todayDay,chooserCat:state.chooserCat,profile:state.profile,cycle:state.cycle,programId:state.programId,mealCountry:state.mealCountry,savedAt:new Date().toISOString()});
   if(saveAllowed==='yes'){try{localStorage.setItem('strong6m_plan_v2',payload)}catch(e){} try{document.cookie='strong6m_lang='+encodeURIComponent(state.lang)+'; max-age=15552000; path=/; SameSite=Lax';document.cookie='strong6m_prefs='+encodeURIComponent([state.lang,state.mode,state.theme].join('|'))+'; max-age=15552000; path=/; SameSite=Lax'}catch(e){} setSaveStatus('✓ Saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' — in this browser');}
   else if(saveAllowed==='no'){setSaveStatus('This visit only — not saved after you close');}
   else{setSaveStatus('Auto-save ready — tap Yes in the cookie bar to keep it');}
@@ -384,7 +384,7 @@ function clearSavedData(){
   try{localStorage.removeItem('strong6m_plan_v2');localStorage.removeItem('strong6m_consent')}catch(e){}
   document.cookie='strong6m_lang=; max-age=0; path=/';
   document.cookie='strong6m_prefs=; max-age=0; path=/';
-  saveAllowed=null;state.custom=[];state.logs=[];state.notes=[];state.cycle=1;state.programId='fullbody-v1';state.week=1;state.phase=0;state.todayDay=1;state.chooserCat='chest';state.profile=null;
+  saveAllowed=null;state.custom=[];state.logs=[];state.notes=[];state.cycle=1;state.programId='fullbody-v1';state.week=1;state.phase=0;state.todayDay=1;state.chooserCat='chest';state.profile=null;state.mealCountry='LK';
   $('inWeek').value=1;$('phaseSelect').value=0;
   syncWeek();renderPhases();renderWeeks();
   if(typeof renderCycleInfo==='function')renderCycleInfo();
@@ -404,6 +404,7 @@ function loadSaved(){
     if(Array.isArray(d.notes))state.notes=d.notes.filter(x=>x&&x.text).map(x=>({id:String(x.id||('n'+Math.random().toString(36).slice(2,9))),title:String(x.title||''),text:String(x.text),tag:({'general':'general','workout':'workout','form':'form','food':'food','food & protein':'food','recovery':'recovery','goal':'goal'}[String(x.tag||'general').toLowerCase()]||'general'),pinned:!!x.pinned,createdAt:+x.createdAt||Date.now(),updatedAt:+x.updatedAt||+x.createdAt||Date.now()}));
     if(d.todayDay>=1&&d.todayDay<=4)state.todayDay=Math.round(d.todayDay);
     if(typeof d.chooserCat==='string'&&d.chooserCat)state.chooserCat=d.chooserCat;
+    if(typeof d.mealCountry==='string'&&MEAL_COUNTRY_CODES.includes(d.mealCountry))state.mealCountry=d.mealCountry;
     if(d.profile&&typeof d.profile==='object')state.profile=d.profile;
     if(+d.cycle>=1)state.cycle=Math.max(1,Math.round(+d.cycle));
     if(d.language&&I18N[d.language])state.lang=d.language; if(d.mode==='home'||d.mode==='gym')state.mode=d.mode; if(d.pbMode==='home'||d.pbMode==='gym')state.pbMode=d.pbMode; else if(d.trainingType==='bodyweight')state.pbMode='home'; else if(d.trainingType==='gym')state.pbMode='gym'; else state.pbMode=state.mode; if(state.pbMode==='home'||state.pbMode==='gym')state.mode=state.pbMode; if(d.profile&&typeof d.profile==='object'&&(d.profile.pbMode==='home'||d.profile.pbMode==='gym')){state.pbMode=d.profile.pbMode;state.mode=d.profile.pbMode} if(d.theme)state.theme=d.theme; return true;}catch(e){return false}
@@ -479,13 +480,144 @@ Object.keys(DAY_TITLES).forEach(mode=>Object.keys(DAY_TITLES[mode]).forEach(lang
 function dayTitle(di){try{const m=DAY_TITLES[state.mode==='home'?'home':'gym'];return (m[state.lang]||m.en)[di]}catch(e){return null}}
 function mistakeFor(name){try{const m=MISTAKES[state.lang]||{};return m[name]||MISTAKES.en[name]||''}catch(e){return ''}}
 function T(k){try{const f=FULL_I18N[state.lang]||FULL_I18N.en;return f[k]||FULL_I18N.en[k]||k}catch(e){const en={gDay:"Day",gMain:"Main lift",gLevelUp:"⬆ Level up:",gWatch:"▶ Watch on YouTube",gMistake:"Common mistake:",gNoMatch:"No guide matches that search.",wkWeek:"Week",wkOf:"of",wkDeload:"Deload",wkRecovery:"Recovery",wkImported:"imported",wkGuide:"🎬 GIF",wkVideo:"▶ Video"};return en[k]||k}}
+const MEAL_COUNTRY_CODES='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+MEAL_COUNTRY_CODES.push('EG','GS','HM');
+const MEAL_REGION_CODES={
+  southAsia:'AF BD BT IN IO LK MV NP PK'.split(' '),
+  eastAsia:'BN CN HK ID JP KH KP KR LA MM MN MO MY PH SG TH TL TW VN'.split(' '),
+  mena:'AE BH DZ EG EH IL IQ JO KW LB LY MA OM PS QA SA SD SY TN TR YE'.split(' '),
+  subSaharanAfrica:'AO BF BI BJ BW CD CF CG CI CM CV DJ ER ET GA GH GM GN GQ GW KE KM LR LS MG ML MR MU MW MZ NA NE NG RE RW SC SD SL SN SO SS ST SZ TD TG TZ UG YT ZA ZM ZW'.split(' '),
+  europeCentralAsia:'AD AL AM AT AX AZ BA BE BG BV BY CH CY CZ DE DK EE ES FI FO FR GB GE GG GI GL GR HR HU IE IM IS IT JE KG KZ LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SJ SK SM TJ TM UA UZ VA'.split(' '),
+  northAmerica:'BM CA GL PM US'.split(' '),
+  latinAmericaCaribbean:'AG AI AR AW BB BL BO BQ BR BS BZ CL CO CR CU CW DM DO EC FK GF GD GP GT GY HN HT JM KN KY LC MF MQ MS MX NI PA PR PY SR SX SV TC TT VC VE VG VI'.split(' '),
+  oceania:'AS AU CC CK CX FJ FM GU HM KI MH MP NC NF NR NU NZ PF PG PN PW SB TK TO TV UM VU WF WS'.split(' '),
+  global:'AQ GS'.split(' ')
+};
+const MEAL_REGIONAL_FOODS={
+  southAsia:{staples:['rice','roti'],breakfast:'oats or local flatbread',legumes:'dhal or chickpeas',proteins:['eggs','soy chunks','small local fish'],vegetables:'seasonal greens',fruit:'banana',snack:'roasted chana or peanuts',shopping:['Rice, oats or local flatbread','Dhal, chickpeas or soy chunks','Eggs or small local fish','Seasonal greens and vegetables','Local seasonal fruit']},
+  eastAsia:{staples:['rice','noodles'],breakfast:'rice porridge or oats',legumes:'lentils or beans',proteins:['eggs','tofu','canned or local fish'],vegetables:'cabbage and seasonal greens',fruit:'banana or seasonal fruit',snack:'soy milk, tofu or peanuts',shopping:['Rice, oats or noodles','Tofu, dried beans or lentils','Eggs or local fish','Cabbage and seasonal vegetables','Seasonal fruit']},
+  mena:{staples:['flatbread','rice or bulgur'],breakfast:'oats or flatbread',legumes:'lentils, chickpeas or ful beans',proteins:['eggs','plain yogurt','sardines'],vegetables:'seasonal salad vegetables',fruit:'seasonal fruit',snack:'hummus or roasted chickpeas',shopping:['Oats, flatbread, rice or bulgur','Lentils, chickpeas or dried beans','Eggs, plain yogurt or canned fish','Seasonal vegetables','Local seasonal fruit']},
+  subSaharanAfrica:{staples:['maize meal','rice or cassava'],breakfast:'maize or millet porridge',legumes:'beans or cowpeas',proteins:['eggs','groundnuts','dried small fish'],vegetables:'seasonal leafy greens',fruit:'banana or orange',snack:'roasted groundnuts or beans',shopping:['Maize meal, millet, rice or cassava','Beans, cowpeas or groundnuts','Eggs or dried small fish','Seasonal leafy greens','Local seasonal fruit']},
+  europeCentralAsia:{staples:['oats or potatoes','barley or wholegrain bread'],breakfast:'oats with milk or yogurt',legumes:'lentils or beans',proteins:['eggs','plain yogurt','canned fish'],vegetables:'cabbage and seasonal vegetables',fruit:'apple or seasonal fruit',snack:'plain yogurt or roasted chickpeas',shopping:['Oats, barley, potatoes or wholegrain bread','Dried peas, beans or lentils','Eggs, plain yogurt or canned fish','Cabbage and seasonal vegetables','Seasonal fruit']},
+  northAmerica:{staples:['oats or potatoes','rice or wholegrain bread'],breakfast:'oats with milk and fruit',legumes:'beans or lentils',proteins:['eggs','peanut butter','canned fish'],vegetables:'frozen or seasonal vegetables',fruit:'banana or apple',snack:'peanut butter toast or boiled eggs',shopping:['Oats, rice, potatoes or wholegrain bread','Dry beans, lentils or peanut butter','Eggs or canned fish','Frozen or seasonal vegetables','Seasonal fruit']},
+  latinAmericaCaribbean:{staples:['rice','corn tortillas or cassava'],breakfast:'oats or corn tortillas',legumes:'black beans or lentils',proteins:['eggs','peanuts','local small fish'],vegetables:'cabbage and seasonal vegetables',fruit:'banana or plantain',snack:'beans or roasted peanuts',shopping:['Rice, oats, cornmeal or tortillas','Beans, lentils or chickpeas','Eggs, peanuts or canned fish','Seasonal vegetables','Banana, plantain or local fruit']},
+  oceania:{staples:['oats or potatoes','rice or kumara'],breakfast:'oats with milk and fruit',legumes:'lentils or beans',proteins:['eggs','tofu','canned fish'],vegetables:'frozen and seasonal vegetables',fruit:'banana or seasonal fruit',snack:'peanut butter toast or boiled eggs',shopping:['Oats, rice, potatoes or kumara','Dried lentils, beans or chickpeas','Eggs, tofu or canned fish','Frozen and seasonal vegetables','Seasonal fruit']},
+  global:{staples:['oats or local grain','rice, maize or potatoes'],breakfast:'oats or local porridge',legumes:'beans, chickpeas or lentils',proteins:['eggs','tofu or soy food','small local fish'],vegetables:'seasonal vegetables and greens',fruit:'banana or local seasonal fruit',snack:'roasted beans or peanuts',shopping:['Lowest-cost local grain or root vegetables','Dried beans, lentils or chickpeas','Eggs, tofu, peanuts or small fish','Seasonal vegetables and greens','Local seasonal fruit']}
+};
+const MEAL_COUNTRY_FOODS={
+  LK:{staples:['red rice','string hoppers or roti'],breakfast:'string hoppers or oats',legumes:'dhal or chickpeas',proteins:['eggs','soya chunks','sprats'],vegetables:'mallung or seasonal greens',fruit:'banana',snack:'boiled chickpeas and peanuts',shopping:['Red rice, oats or string hoppers','Dhal, chickpeas or dry soya chunks','Eggs or dried sprats','Pumpkin and seasonal greens','Bananas and local seasonal fruit']},
+  IN:{staples:['rice','atta roti or millet'],breakfast:'poha, idli or oats',legumes:'dal or chickpeas',proteins:['eggs','soy chunks','curd'],vegetables:'seasonal sabzi and leafy greens',fruit:'banana or guava',snack:'roasted chana or peanuts',shopping:['Rice, atta or locally cheap millet','Dal, chickpeas or soy chunks','Eggs or plain curd','Seasonal vegetables and greens','Bananas or local seasonal fruit']},
+  PK:{staples:['roti','rice'],breakfast:'roti, eggs or oats',legumes:'masoor dal or chickpeas',proteins:['eggs','plain yogurt','chickpeas'],vegetables:'seasonal sabzi',fruit:'banana or guava',snack:'roasted chana',shopping:['Atta, rice or local grains','Masoor dal, chickpeas or beans','Eggs and plain yogurt','Seasonal sabzi and greens','Local seasonal fruit']},
+  BD:{staples:['rice','roti'],breakfast:'roti or rice with eggs',legumes:'masoor dal or mung beans',proteins:['eggs','small local fish','soy chunks'],vegetables:'seasonal leafy greens',fruit:'banana or guava',snack:'roasted chickpeas',shopping:['Rice or atta','Masoor dal, mung beans or chickpeas','Eggs or small local fish','Seasonal greens and vegetables','Bananas or guava']},
+  NP:{staples:['rice','millet roti'],breakfast:'chiura, oats or roti',legumes:'dal or beans',proteins:['eggs','soy chunks','plain yogurt'],vegetables:'seasonal saag',fruit:'banana or orange',snack:'roasted soybeans or chickpeas',shopping:['Rice, millet or local roti flour','Dal, beans or soy chunks','Eggs or plain yogurt','Seasonal saag and vegetables','Bananas or local fruit']},
+  US:{staples:['oats or potatoes','rice or wholegrain bread'],breakfast:'oats with milk and a banana',legumes:'dry beans or lentils',proteins:['eggs','peanut butter','canned tuna or sardines'],vegetables:'frozen mixed vegetables',fruit:'banana or apple',snack:'peanut butter toast',shopping:['Store-brand oats, rice or potatoes','Dry beans, lentils or peanut butter','Eggs or canned fish','Frozen vegetables','Bananas or apples']},
+  CA:{staples:['oats or potatoes','rice or wholegrain bread'],breakfast:'oats with milk and seasonal fruit',legumes:'dry beans or lentils',proteins:['eggs','peanut butter','canned fish'],vegetables:'frozen vegetables',fruit:'apple or banana',snack:'peanut butter toast',shopping:['Oats, potatoes or rice','Dry beans, lentils or peanut butter','Eggs or canned fish','Frozen vegetables','Seasonal fruit']},
+  GB:{staples:['oats or potatoes','wholemeal bread'],breakfast:'porridge oats with milk',legumes:'lentils or baked beans',proteins:['eggs','plain yogurt','canned sardines'],vegetables:'frozen peas or seasonal greens',fruit:'apple or banana',snack:'beans on toast or yogurt',shopping:['Porridge oats, potatoes or wholemeal bread','Lentils, dried beans or store-brand baked beans','Eggs or canned sardines','Frozen peas and seasonal vegetables','Apples or bananas']},
+  AU:{staples:['oats or potatoes','rice or wholegrain bread'],breakfast:'oats with milk and fruit',legumes:'lentils or beans',proteins:['eggs','tofu','canned sardines'],vegetables:'frozen vegetables',fruit:'banana or seasonal fruit',snack:'peanut butter toast',shopping:['Oats, potatoes or rice','Lentils, beans or chickpeas','Eggs, tofu or canned fish','Frozen and seasonal vegetables','Local seasonal fruit']},
+  BR:{staples:['rice','cassava or cornmeal'],breakfast:'oats or cornmeal porridge',legumes:'black or carioca beans',proteins:['eggs','soy','sardines'],vegetables:'cabbage and seasonal vegetables',fruit:'banana or papaya',snack:'roasted peanuts or beans',shopping:['Rice, oats or cassava','Black beans or lentils','Eggs or canned sardines','Cabbage and seasonal vegetables','Bananas or papaya']},
+  MX:{staples:['corn tortillas','rice'],breakfast:'eggs with tortillas or oats',legumes:'black or pinto beans',proteins:['eggs','beans','canned sardines'],vegetables:'cabbage, nopales or seasonal vegetables',fruit:'banana or orange',snack:'beans or roasted peanuts',shopping:['Corn tortillas, rice or oats','Dry beans or lentils','Eggs or canned fish','Seasonal vegetables','Bananas or oranges']},
+  NG:{staples:['maize or millet porridge','rice or cassava'],breakfast:'pap or oats with eggs',legumes:'beans or cowpeas',proteins:['eggs','groundnuts','dried small fish'],vegetables:'ugu or seasonal greens',fruit:'banana or orange',snack:'roasted groundnuts',shopping:['Maize, millet, rice or cassava','Beans or cowpeas','Eggs or dried small fish','Ugu and seasonal vegetables','Bananas or oranges']},
+  KE:{staples:['maize meal (ugali)','rice or potatoes'],breakfast:'uji porridge or eggs with bread',legumes:'beans or lentils',proteins:['eggs','groundnuts','omena or sardines'],vegetables:'sukuma wiki or seasonal greens',fruit:'banana or mango',snack:'roasted groundnuts or beans',shopping:['Maize meal, rice or potatoes','Beans or lentils','Eggs or omena','Sukuma wiki and seasonal greens','Bananas or seasonal fruit']},
+  ZA:{staples:['maize meal','rice or potatoes'],breakfast:'maize porridge with milk',legumes:'sugar beans or lentils',proteins:['eggs','peanut butter','canned pilchards'],vegetables:'cabbage and seasonal greens',fruit:'banana or apple',snack:'peanut butter on bread',shopping:['Maize meal, rice or potatoes','Sugar beans or lentils','Eggs or canned pilchards','Cabbage and seasonal vegetables','Bananas or apples']},
+  EG:{staples:['baladi bread','rice'],breakfast:'ful medames or eggs with bread',legumes:'ful beans or lentils',proteins:['eggs','plain yogurt','sardines'],vegetables:'tomatoes and seasonal greens',fruit:'banana or orange',snack:'roasted chickpeas',shopping:['Baladi bread, rice or oats','Ful beans, lentils or chickpeas','Eggs, yogurt or canned sardines','Tomatoes and seasonal vegetables','Bananas or oranges']},
+  TR:{staples:['bulgur or bread','rice or potatoes'],breakfast:'eggs with bread or oats',legumes:'lentils or chickpeas',proteins:['eggs','plain yogurt','beans'],vegetables:'seasonal vegetables and greens',fruit:'apple or seasonal fruit',snack:'plain yogurt or roasted chickpeas',shopping:['Bulgur, bread, rice or potatoes','Lentils, chickpeas or dry beans','Eggs or plain yogurt','Seasonal vegetables','Local seasonal fruit']},
+  CN:{staples:['rice','noodles or oats'],breakfast:'congee with egg or oats',legumes:'soybeans or mung beans',proteins:['eggs','tofu','canned fish'],vegetables:'cabbage and seasonal greens',fruit:'banana or seasonal fruit',snack:'soy milk or roasted soybeans',shopping:['Rice, oats or noodles','Dried soybeans, tofu or mung beans','Eggs or canned fish','Cabbage and seasonal vegetables','Seasonal fruit']},
+  JP:{staples:['rice','potatoes or soba'],breakfast:'rice, egg and miso soup',legumes:'beans or lentils',proteins:['eggs','tofu or natto','canned mackerel'],vegetables:'cabbage and seasonal greens',fruit:'banana or seasonal fruit',snack:'tofu or roasted soybeans',shopping:['Rice, potatoes or soba','Tofu, natto or dried beans','Eggs or canned mackerel','Cabbage and seasonal vegetables','Local seasonal fruit']},
+  KR:{staples:['rice','sweet potatoes or noodles'],breakfast:'rice porridge with egg',legumes:'beans or lentils',proteins:['eggs','tofu','canned fish'],vegetables:'cabbage and seasonal greens',fruit:'banana or seasonal fruit',snack:'roasted soybeans',shopping:['Rice, sweet potatoes or noodles','Tofu, beans or lentils','Eggs or canned fish','Cabbage and seasonal vegetables','Local seasonal fruit']},
+  TH:{staples:['rice','rice noodles'],breakfast:'rice porridge with egg',legumes:'mung beans or lentils',proteins:['eggs','tofu','small local fish'],vegetables:'morning glory or seasonal greens',fruit:'banana or papaya',snack:'boiled mung beans',shopping:['Rice or rice noodles','Mung beans, lentils or tofu','Eggs or small local fish','Morning glory and seasonal vegetables','Bananas or papaya']},
+  VN:{staples:['rice','rice noodles'],breakfast:'rice porridge or noodles with egg',legumes:'mung beans or lentils',proteins:['eggs','tofu','small local fish'],vegetables:'morning glory or seasonal greens',fruit:'banana or papaya',snack:'boiled mung beans or peanuts',shopping:['Rice or rice noodles','Mung beans, tofu or lentils','Eggs or small local fish','Seasonal greens','Bananas or local fruit']},
+  ID:{staples:['rice','cassava or sweet potato'],breakfast:'rice porridge with egg',legumes:'tempeh or mung beans',proteins:['eggs','tempeh or tofu','small local fish'],vegetables:'kangkung or seasonal greens',fruit:'banana or papaya',snack:'boiled mung beans or peanuts',shopping:['Rice, cassava or sweet potatoes','Tempeh, tofu or mung beans','Eggs or small local fish','Kangkung and seasonal vegetables','Bananas or papaya']},
+  PH:{staples:['rice','sweet potatoes or cassava'],breakfast:'rice porridge with egg',legumes:'mung beans',proteins:['eggs','tofu','canned sardines'],vegetables:'seasonal greens',fruit:'banana or saba',snack:'boiled mung beans',shopping:['Rice, sweet potatoes or cassava','Mung beans or tofu','Eggs or canned sardines','Seasonal vegetables','Bananas or saba']},
+  DE:{staples:['oats or potatoes','rye bread'],breakfast:'oats with milk or plain yogurt',legumes:'lentils or split peas',proteins:['eggs','quark','canned mackerel'],vegetables:'cabbage and frozen vegetables',fruit:'apple or seasonal fruit',snack:'plain yogurt or boiled eggs',shopping:['Oats, potatoes or rye bread','Lentils, split peas or beans','Eggs or plain quark','Cabbage and frozen vegetables','Apples or seasonal fruit']},
+  FR:{staples:['oats or potatoes','wholegrain bread'],breakfast:'oats with milk or yogurt',legumes:'lentils or chickpeas',proteins:['eggs','plain yogurt','canned sardines'],vegetables:'seasonal vegetables',fruit:'apple or banana',snack:'plain yogurt or chickpeas',shopping:['Oats, potatoes or wholegrain bread','Lentils, chickpeas or beans','Eggs, plain yogurt or sardines','Seasonal vegetables','Apples or bananas']},
+  IT:{staples:['pasta','rice or potatoes'],breakfast:'oats or wholegrain bread with milk',legumes:'beans or lentils',proteins:['eggs','canned tuna','chickpeas'],vegetables:'tomatoes and seasonal greens',fruit:'apple or orange',snack:'roasted chickpeas',shopping:['Pasta, rice or potatoes','Beans, lentils or chickpeas','Eggs or canned tuna','Tomatoes and seasonal vegetables','Apples or oranges']},
+  ES:{staples:['rice or potatoes','wholegrain bread'],breakfast:'oats or bread with eggs',legumes:'lentils or chickpeas',proteins:['eggs','canned sardines','plain yogurt'],vegetables:'tomatoes and seasonal greens',fruit:'orange or banana',snack:'plain yogurt or chickpeas',shopping:['Rice, potatoes or bread','Lentils, chickpeas or beans','Eggs or canned sardines','Seasonal vegetables','Oranges or bananas']}
+};
+const MEAL_LABELS={
+  en:{country:'Country',calories:'Estimated daily calories',protein:'Daily protein target',meals:'Meals per day',note:'Targets use your current Plan Builder details. Divide protein across 4–5 meals; portions below are flexible food ideas, not a weighed menu.',prices:'Food suggestions use common local staples and budget protein foods. Compare local unit prices; prices and availability are not live.',proteinTitle:'Low-cost protein foods',shoppingTitle:'Budget shopping ideas',proteinNote:'Protein content varies by food and portion; check package labels or a local nutrition source.',days:['Breakfast','Snack','Lunch','Pre-workout','Dinner'],targetProtein:'Aim for about {amount} g protein at each of 4–5 meals.'},
+  si:{country:'රට',calories:'දිනක කැලරි ඇස්තමේන්තුව',protein:'දිනක ප්‍රෝටීන් ඉලක්කය',meals:'දිනකට ආහාර වාර',note:'ඉලක්ක ඔබේ Plan Builder දත්ත අනුව ගණනය කෙරේ. ප්‍රෝටීන් ආහාර වාර 4–5කට බෙදා ගන්න.',prices:'දේශීය ප්‍රධාන ආහාර සහ අඩු වියදම් ප්‍රෝටීන් යෝජනා වේ. මිල සහ ලැබීම සජීවී නොවේ.',proteinTitle:'අඩු වියදම් ප්‍රෝටීන් ආහාර',shoppingTitle:'අඩු වියදම් මිලදී ගැනීම්',proteinNote:'ආහාරය හා ප්‍රමාණය අනුව ප්‍රෝටීන් වෙනස් වේ; ඇසුරුම් ලේබලය හෝ දේශීය පෝෂණ මූලාශ්‍රයක් බලන්න.',days:['උදෑසන','අතුරු ආහාරය','දහවල්','ව්‍යායාමයට පෙර','රාත්‍රී'],targetProtein:'ආහාර වාරයකට ප්‍රෝටීන් ග්‍රෑම් {amount}ක් පමණ ඉලක්ක කරන්න.'},
+  fr:{country:'Pays',calories:'Calories quotidiennes estimées',protein:'Objectif quotidien de protéines',meals:'Repas par jour',note:'Les objectifs utilisent votre profil actuel du Plan Builder. Répartissez les protéines sur 4 à 5 repas.',prices:'Suggestions d’aliments locaux économiques. Les prix et disponibilités ne sont pas en temps réel.',proteinTitle:'Sources de protéines économiques',shoppingTitle:'Idées de courses économiques',proteinNote:'La teneur en protéines varie selon l’aliment et la portion ; vérifiez l’étiquette ou une source nutritionnelle locale.',days:['Petit-déjeuner','Collation','Déjeuner','Avant séance','Dîner'],targetProtein:'Visez environ {amount} g de protéines par repas sur 4 à 5 repas.'},
+  ta:{country:'நாடு',calories:'மதிப்பிடப்பட்ட தினசரி கலோரிகள்',protein:'தினசரி புரத இலக்கு',meals:'ஒரு நாளின் உணவுகள்',note:'உங்கள் Plan Builder விவரங்களிலிருந்து இலக்குகள் கணக்கிடப்படுகின்றன. புரதத்தை 4–5 உணவுகளாகப் பகிரவும்.',prices:'உள்ளூர் மலிவான உணவுகள் பரிந்துரைகள்; விலையும் கிடைப்பும் நேரடியாக இல்லை.',proteinTitle:'குறைந்த செலவு புரத உணவுகள்',shoppingTitle:'மலிவு வாங்கும் யோசனைகள்',proteinNote:'உணவும் அளவும் பொறுத்து புரத அளவு மாறும்; உணவுப் பொட்டல லேபிள் அல்லது உள்ளூர் ஊட்டச்சத்து ஆதாரத்தைப் பார்க்கவும்.',days:['காலை','சிற்றுண்டி','மதியம்','பயிற்சிக்கு முன்','இரவு'],targetProtein:'ஒவ்வொரு உணவிலும் சுமார் {amount} g புரதம் இலக்காகக் கொள்ளவும்.'},
+  ar:{country:'البلد',calories:'السعرات اليومية المقدرة',protein:'هدف البروتين اليومي',meals:'وجبات يوميًا',note:'تُحسب الأهداف من بياناتك الحالية في Plan Builder. وزّع البروتين على 4–5 وجبات.',prices:'اقتراحات من أطعمة محلية اقتصادية؛ الأسعار والتوافر ليست مباشرة.',proteinTitle:'أطعمة بروتين منخفضة التكلفة',shoppingTitle:'أفكار تسوق اقتصادية',proteinNote:'يختلف محتوى البروتين حسب الطعام والحصة؛ تحقق من الملصق أو مصدر تغذية محلي.',days:['الإفطار','وجبة خفيفة','الغداء','قبل التمرين','العشاء'],targetProtein:'استهدف نحو {amount} غ بروتين في كل وجبة من 4–5 وجبات.'},
+  es:{country:'País',calories:'Calorías diarias estimadas',protein:'Objetivo diario de proteína',meals:'Comidas al día',note:'Los objetivos usan tus datos actuales del Plan Builder. Reparte la proteína en 4–5 comidas.',prices:'Ideas con alimentos locales económicos; precios y disponibilidad no son en tiempo real.',proteinTitle:'Proteínas económicas',shoppingTitle:'Ideas de compra económicas',proteinNote:'El contenido de proteína varía según el alimento y la porción; consulta la etiqueta o una fuente nutricional local.',days:['Desayuno','Tentempié','Almuerzo','Pre-entreno','Cena'],targetProtein:'Busca unos {amount} g de proteína en cada una de 4–5 comidas.'}
+};
+function mealCountryName(code){
+  try{return new Intl.DisplayNames([state.lang||'en'],{type:'region'}).of(code)||code}catch(e){return code}
+}
+function mealRegionKey(code){
+  return Object.keys(MEAL_REGION_CODES).find(key=>MEAL_REGION_CODES[key].includes(code))||'global';
+}
+function mealFoodProfile(code){
+  return MEAL_COUNTRY_FOODS[code]||MEAL_REGIONAL_FOODS[mealRegionKey(code)]||MEAL_REGIONAL_FOODS.global;
+}
+function currentMealProfile(){
+  const ageField=$('pbAge'),heightField=$('pbHeight'),weightField=$('pbWeight');
+  if(!ageField||!heightField||!weightField)return state.profile;
+  const profile={
+    age:Number(ageField.value),
+    heightCm:Number(heightField.value),
+    weightKg:Number(weightField.value),
+    sex:($('pbSex')||{}).value||'male',
+    goal:($('pbGoal')||{}).value||'muscle'
+  };
+  if(!Number.isFinite(profile.age)||!Number.isFinite(profile.heightCm)||!Number.isFinite(profile.weightKg)||profile.age<10||profile.age>90||profile.heightCm<120||profile.heightCm>230||profile.weightKg<30||profile.weightKg>250)return null;
+  return profile;
+}
+function renderMealPlan(c){
+  const countrySelect=$('mealCountry');
+  const ui=MEAL_LABELS[state.lang]||MEAL_LABELS.en;
+  if(!countrySelect)return;
+  const selected=MEAL_COUNTRY_CODES.includes(state.mealCountry)?state.mealCountry:'LK';
+  const countries=MEAL_COUNTRY_CODES.map(code=>({code:code,name:mealCountryName(code)})).sort((a,b)=>a.name.localeCompare(b.name,state.lang||'en'));
+  countrySelect.innerHTML='';
+  countries.forEach(item=>{const option=document.createElement('option');option.value=item.code;option.textContent=item.name;countrySelect.appendChild(option)});
+  countrySelect.value=selected;
+  state.mealCountry=selected;
+  const food=mealFoodProfile(selected);
+  const profile=currentMealProfile();
+  const targets=profile?pbNutrition(profile):null;
+  const protein=targets?targets.protein:0;
+  const kcal=targets?targets.kcal:0;
+  const perMeal=protein?Math.ceil(protein/5):0;
+  const note=$('mealCountryNote');
+  if(note)note.textContent=ui.prices;
+  const description=$('mealDesc');
+  if(description)description.textContent=`${mealCountryName(selected)} budget meal ideas. Daily targets update from your Plan Builder details. Prices are not live.`;
+  const kcalGrid=$('kcalGrid');
+  if(kcalGrid){
+    const cards=targets?[[kcal.toLocaleString()+' kcal',ui.calories],[protein+' g',ui.protein],['3 + 2',ui.meals]]:[['—',ui.calories],['—',ui.protein],['3 + 2',ui.meals]];
+    kcalGrid.innerHTML=cards.map(card=>`<div class="kcal-card"><span class="big">${esc(card[0])}</span><span>${esc(card[1])}</span></div>`).join('');
+  }
+  const targetNote=$('mealTargetNote');
+  if(targetNote)targetNote.textContent=targets?`${ui.note} Daily target: about ${protein} g protein and ${kcal.toLocaleString()} kcal. ${ui.targetProtein.replace('{amount}',perMeal)} Update your age, height, weight, sex or goal in Plan Builder to recalculate.`:'Enter valid age, height and body weight in Plan Builder to calculate your daily targets.';
+  const meals=[
+    [`${food.breakfast} with eggs and ${food.fruit}`,`${food.snack}`,`${food.staples[0]} with ${food.legumes}, ${food.proteins[0]} and ${food.vegetables}`,`${food.fruit} with ${food.proteins[1]}`,`${food.staples[1]} with ${food.proteins[2]} and ${food.vegetables}`],
+    [`${food.staples[0]} with eggs and seasonal vegetables`,`${food.snack}`,`${food.staples[1]} with ${food.legumes}, ${food.proteins[1]} and ${food.vegetables}`,`${food.fruit} with ${food.proteins[0]}`,`${food.staples[0]} with ${food.proteins[2]} and vegetables`],
+    [`${food.breakfast} with ${food.proteins[0]} and fruit`,`${food.snack}`,`${food.staples[0]} with ${food.proteins[2]}, ${food.legumes} and greens`,`${food.fruit} or boiled sweet potato`,`${food.staples[1]} with ${food.proteins[1]} and seasonal vegetables`]
+  ];
+  const mealDays=$('mealDays');
+  if(mealDays)mealDays.innerHTML=meals.map((day,index)=>`<div class="meal-day inline-style-60"><h3>${esc(c.dayNames[index])}<span class="tot">${targets?esc(kcal.toLocaleString()+' kcal · protein '+protein+' g target'):''}</span></h3><table>${day.map((meal,mealIndex)=>`<tr><td>${esc(ui.days[mealIndex])}</td><td>${esc(meal)}</td></tr>`).join('')}</table></div>`).join('');
+  const proteinTitle=$('mealProteinTitle');if(proteinTitle)proteinTitle.textContent=ui.proteinTitle;
+  const proteinNote=$('mealProteinNote');if(proteinNote)proteinNote.textContent=ui.proteinNote;
+  const proteinTable=$('proteinTable');
+  if(proteinTable)proteinTable.innerHTML=[...new Set([...food.proteins,food.legumes,food.snack])].map(item=>`<li>${esc(item)}</li>`).join('');
+  const shoppingTitle=$('mealShoppingTitle');if(shoppingTitle)shoppingTitle.textContent=ui.shoppingTitle;
+  const shopList=$('shopList');if(shopList)shopList.innerHTML=food.shopping.map(item=>`<li class="inline-style-61">${esc(item)}</li>`).join('');
+  const moneyNote=$('mealMoneyNote');if(moneyNote)moneyNote.textContent=ui.prices;
+}
+function initMealControls(){
+  const country=$('mealCountry');
+  if(country)country.addEventListener('change',()=>{state.mealCountry=MEAL_COUNTRY_CODES.includes(country.value)?country.value:'LK';renderMealPlan(CONTENT_I18N[state.lang]||CONTENT_I18N.en);scheduleSave()});
+  ['pbAge','pbHeight','pbWeight','pbSex','pbGoal'].forEach(id=>{
+    const input=$(id);
+    if(input)input.addEventListener(input.tagName==='SELECT'?'change':'input',()=>renderMealPlan(CONTENT_I18N[state.lang]||CONTENT_I18N.en));
+  });
+}
+initMealControls();
 function renderContent(){
   const c=CONTENT_I18N[state.lang]||CONTENT_I18N.en;
   const wg=$('whyGrid');if(wg)wg.innerHTML=c.why.map(w=>`<div><b>${esc(w[0])}</b><p class="inline-style-49">${esc(w[1])}</p></div>`).join('');
-  const kg=$('kcalGrid');if(kg)kg.innerHTML=c.kcal.map(k=>`<div class="kcal-card"><span class="big">${esc(k[0])}</span><span>${esc(k[1])}</span></div>`).join('');
-  const md=$('mealDays');if(md)md.innerHTML=c.meals.map((day,i)=>`<div class="meal-day inline-style-60"><h3>${esc(c.dayNames[i])} <span class="tot">${esc(c.mealTotals[i])}</span></h3><table>${day.map((row,j)=>`<tr><td>${esc(c.labels[j])}</td><td>${esc(row)}</td></tr>`).join('')}</table></div>`).join('');
-  const pt=$('proteinTable');if(pt)pt.innerHTML=c.protein.map(p=>`<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td></tr>`).join('');
-  const sl=$('shopList');if(sl)sl.innerHTML=c.shop.map(s=>`<li class="inline-style-61">${esc(s)}</li>`).join('');
+  renderMealPlan(c);
   const tl=$('tipsList');if(tl)tl.innerHTML=c.tips.map(s=>`<li>${esc(s)}</li>`).join('');
   const wl=$('wrongsList');if(wl)wl.innerHTML=c.wrongs.map(s=>`<li>${esc(s)}</li>`).join('');
   const cl=$('checkList');if(cl)cl.innerHTML=c.checks.map(s=>`<li>${esc(s)}</li>`).join('');
@@ -498,7 +630,7 @@ $('phaseSelect').addEventListener('change',e=>{state.phase=+e.target.value;rende
 $('btnReset').addEventListener('click',()=>{$('inSquat').value=60;$('inBench').value=40;$('inDead').value=80;$('inOhp').value=25;$('inInc').value=2.5;syncFromInputs();toast('Reset to starter defaults')});
 $('btnSample').addEventListener('click',()=>{$('inSquat').value=110;$('inBench').value=85;$('inDead').value=140;$('inOhp').value=55;$('inInc').value=3;syncFromInputs();toast('Sample data loaded: 110 / 85 / 140 / 55 kg')});
 function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click()}
-function getData(){return {app:'strong-in-6-months',version:2,squat:state.squat,bench:state.bench,deadlift:state.dead,ohp:state.ohp,increase:state.inc,language:state.lang,week:state.week,phase:state.phase,mode:state.mode,pbMode:state.pbMode||state.mode,trainingType:(state.pbMode||state.mode)==='home'?'bodyweight':'gym',theme:state.theme,cycle:state.cycle||1,profile:state.profile||null,planEnd:{squat:calc(state.squat,23,state.inc),bench:calc(state.bench,23,state.inc),deadlift:calc(state.dead,23,state.inc),ohp:calc(state.ohp,23,state.inc)},exercises:state.custom.map(c=>({name:c.name,day:c.dayLabel||c.day,sets:c.sets,reps:c.reps,weight:c.weight||0,endWeight:c.weight?calc(c.weight,23,state.inc):0,muscle:c.muscle||''})),exported:new Date().toISOString()}}
+function getData(){return {app:'strong-in-6-months',version:2,squat:state.squat,bench:state.bench,deadlift:state.dead,ohp:state.ohp,increase:state.inc,language:state.lang,week:state.week,phase:state.phase,mode:state.mode,pbMode:state.pbMode||state.mode,trainingType:(state.pbMode||state.mode)==='home'?'bodyweight':'gym',theme:state.theme,cycle:state.cycle||1,profile:state.profile||null,mealCountry:state.mealCountry,planEnd:{squat:calc(state.squat,23,state.inc),bench:calc(state.bench,23,state.inc),deadlift:calc(state.dead,23,state.inc),ohp:calc(state.ohp,23,state.inc)},exercises:state.custom.map(c=>({name:c.name,day:c.dayLabel||c.day,sets:c.sets,reps:c.reps,weight:c.weight||0,endWeight:c.weight?calc(c.weight,23,state.inc):0,muscle:c.muscle||''})),exported:new Date().toISOString()}}
 $('btnExportJson').addEventListener('click',()=>download('progressive-overload-plan.json',JSON.stringify(getData(),null,2),'application/json'));
 $('btnExportCsv').addEventListener('click',()=>{
   if(state.custom&&state.custom.length){
@@ -637,7 +769,7 @@ function applyImported(mainUpdates,rawExercises,sourceLabel){
     if(existing){existing.sets=ex.sets;existing.reps=ex.reps;if(ex.weight>0)existing.weight=ex.weight;if(ex.muscle)existing.muscle=ex.muscle;if(ex.day)existing.day=ex.day;if(ex.dayLabel)existing.dayLabel=ex.dayLabel;updatedCount++;return}
     state.custom.push(ex);newCount++;addedNames.push(ex.name);
   });
-  syncFromInputs();renderCustom();renderSplit();renderGuides();
+  syncFromInputs();renderCustom();renderSplit();renderGuides();renderMealPlan(CONTENT_I18N[state.lang]||CONTENT_I18N.en);
   const parts=[];
   if(mainCount)parts.push('Main lifts updated: '+mainCount);
   if(newCount)parts.push('✨ '+newCount+' NEW exercise'+(newCount>1?'s':'')+' added: '+addedNames.join(', '));
@@ -671,6 +803,7 @@ function handleFile(file){
           const inc=numVal(pickField(data,['increase','weekly increase']));if(inc!=null&&inc>0&&inc<=10)direct.__inc=inc;
           const fileMode=data.pbMode||(data.profile&&data.profile.pbMode)||(data.trainingType==='bodyweight'?'home':data.trainingType==='gym'?'gym':null)||data.mode;if((fileMode==='home'||fileMode==='gym')&&typeof applyMode==='function')applyMode(fileMode);
           if(data.profile&&typeof data.profile==='object')state.profile=data.profile;
+          if(typeof data.mealCountry==='string'&&MEAL_COUNTRY_CODES.includes(data.mealCountry))state.mealCountry=data.mealCountry;
           applyImported(Object.assign({},res.mainUpdates,direct),res.exercises,file.name);
           if(cd&&typeof finalizeImportedCycle==='function')finalizeImportedCycle(cd.nextCycle,data);
         }

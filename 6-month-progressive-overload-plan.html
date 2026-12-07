@@ -367,19 +367,24 @@
   <!-- MEAL PLAN -->
   <section class="card" id="meals">
     <h2 data-i18n="mealTitle">🍽️ Meal Plan — Eat to Grow</h2>
-    <p class="sub" data-i18n="mealDesc">Training alone does not build muscle — food does. No expensive supplements needed: these are low-cost, everyday foods. Rotate Days A → B → C. Calorie and protein figures are approximate — check packet labels.</p>
+    <p class="sub" id="mealDesc">Use your Plan Builder details to set daily calorie and protein targets, then choose your country for low-cost local meal ideas.</p>
+    <div class="grid2 inline-style-21">
+      <div><label for="mealCountry">Country</label><select id="mealCountry"></select></div>
+      <p class="sub" id="mealCountryNote" aria-live="polite"></p>
+    </div>
     <div class="kcal-grid" id="kcalGrid"></div>
+    <div class="note-box" id="mealTargetNote" aria-live="polite"></div>
     <div class="grid3 inline-style-21" id="mealDays"></div>
     <div class="grid2 inline-style-21">
       <div>
-        <h3 data-i18n="proteinTitle">Cheapest protein — per 100 g</h3>
-        <table class="prot-table" id="proteinTable"></table>
-        <p data-i18n="proteinNote" class="inline-style-44">With 3–4 eggs a day plus lentils / chickpeas and soya or dried sprats, hitting your protein target is easy.</p>
+        <h3 id="mealProteinTitle">Low-cost protein foods</h3>
+        <ul class="tight" id="proteinTable"></ul>
+        <p id="mealProteinNote" class="inline-style-44">Protein content varies by food and portion; check package labels or a local nutrition source.</p>
       </div>
       <div>
-        <h3 data-i18n="shopTitle">Weekly shopping list</h3>
+        <h3 id="mealShoppingTitle">Budget shopping ideas</h3>
         <ul class="tight inline-style-48" id="shopList"></ul>
-        <div class="note-box" data-i18n="moneyRule"><b>Save money:</b> Skip protein powder. Spend the same money on eggs, milk powder and soya — same protein, much cheaper. If your weight has not risen for 2 weeks, add ½ cup of rice or 1 extra banana a day.</div>
+        <div class="note-box" id="mealMoneyNote">Prices and availability vary by location; these are food ideas, not live price comparisons.</div>
       </div>
     </div>
   </section>
