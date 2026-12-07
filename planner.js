@@ -1001,7 +1001,11 @@ $('setImportInput').addEventListener('change',e=>{handleFile(e.target.files[0]);
 $('setGoImport').addEventListener('click',()=>{closeSettings();document.getElementById('import').scrollIntoView({behavior:'smooth'})});
 $('setSaveOn').addEventListener('click',()=>setConsent('yes'));
 $('setSaveOff').addEventListener('click',()=>setConsent('no'));
-$('setClearData').addEventListener('click',()=>{closeSettings();clearSavedData()});
+$('setClearData').addEventListener('click',()=>{
+  if(!confirm(CLEAR_SAVED_DATA_CONFIRMATIONS[state.lang]||CLEAR_SAVED_DATA_CONFIRMATIONS.en))return;
+  closeSettings();
+  clearSavedData();
+});
 /* Init: restore theme + mode (from saved plan or prefs cookie) */
 if(!restored){try{const m=document.cookie.match(/strong6m_prefs=([^;]+)/);if(m){const p=decodeURIComponent(m[1]).split('|');if(p[1]==='home'||p[1]==='gym')state.mode=p[1];if(p[2])state.theme=p[2];if(p[0]&&I18N[p[0]]&&!state.lang)state.lang=p[0]}}catch(e){}}
 applyTheme(state.theme||'system');
@@ -1727,6 +1731,14 @@ const PLAN_REBUILD_CONFIRMATIONS={
   ta:"புதிய திட்டத்தை உருவாக்கினால் தற்போதைய வாரம் மீட்டமைக்கப்பட்டு workout வரலாறும் import செய்த பயிற்சிகளும் அழிக்கப்படும். குறிப்புகள் மற்றும் விருப்பங்கள் பாதுகாக்கப்படும். தொடரவா?",
   ar:"سيؤدي إنشاء خطة جديدة إلى إعادة ضبط الأسبوع الحالي ومسح سجل التمارين والتمارين المستوردة. ستبقى ملاحظاتك وتفضيلاتك محفوظة. هل تريد المتابعة؟",
   es:"Crear un plan nuevo reiniciará la semana actual y borrará el historial de entrenamientos y los ejercicios importados. Tus notas y preferencias se conservarán. ¿Continuar?"
+};
+const CLEAR_SAVED_DATA_CONFIRMATIONS={
+  en:"Clear all app data from this browser? Your plan, workout history, notes, imported exercises, and preferences will be removed. This cannot be undone. Continue?",
+  si:"මෙම බ්‍රවුසරයේ යෙදුම් දත්ත සියල්ල මකන්නද? ඔබේ සැලැස්ම, ව්‍යායාම ඉතිහාසය, සටහන්, ආනයනය කළ ව්‍යායාම සහ මනාප මැකේ. මෙය ආපසු හැරවිය නොහැක. ඉදිරියට යන්නද?",
+  fr:"Effacer toutes les données de l’application dans ce navigateur ? Votre programme, l’historique des séances, les notes, les exercices importés et les préférences seront supprimés. Cette action est irréversible. Continuer ?",
+  ta:"இந்த உலாவியில் உள்ள எல்லா பயன்பாட்டுத் தரவையும் அழிக்கவா? உங்கள் திட்டம், பயிற்சி வரலாறு, குறிப்புகள், இறக்குமதி செய்யப்பட்ட பயிற்சிகள் மற்றும் விருப்பங்கள் நீக்கப்படும். இதை மாற்ற முடியாது. தொடரவா?",
+  ar:"هل تريد مسح جميع بيانات التطبيق في هذا المتصفح؟ ستُحذف خطتك وسجل التمارين والملاحظات والتمارين المستوردة والتفضيلات. لا يمكن التراجع عن ذلك. هل تريد المتابعة؟",
+  es:"¿Borrar todos los datos de la aplicación en este navegador? Se eliminarán tu plan, el historial de entrenamientos, las notas, los ejercicios importados y las preferencias. Esta acción no se puede deshacer. ¿Continuar?"
 };
 function hasExistingPlanData(){return !!state.profile||state.week>1||state.cycle>1||(state.logs||[]).length>0||(state.custom||[]).length>0}
 function validateBuilderInputs(){
