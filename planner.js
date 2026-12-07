@@ -991,6 +991,47 @@ $('btnSettings').addEventListener('click',openSettings);
 $('btnCloseSettings').addEventListener('click',closeSettings);
 $('settingsOverlay').addEventListener('click',e=>{if(e.target===$('settingsOverlay'))closeSettings()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
+const mobileActionsToggle=$('mobileActionsToggle');
+const mobileActionsPanel=$('topbarActions');
+const mobileActionsBackdrop=$('mobileActionsBackdrop');
+const mobileActionsClose=$('mobileActionsClose');
+let mobileActionsPreviousOverflow='';
+function setMobileActionsOpen(open,returnFocus){
+  mobileActionsToggle.setAttribute('aria-expanded',open?'true':'false');
+  mobileActionsToggle.setAttribute('aria-label',open?'Close quick actions':'Open quick actions');
+  mobileActionsPanel.classList.toggle('is-open',open);
+  mobileActionsBackdrop.hidden=!open;
+  if(open){
+    mobileActionsPreviousOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    mobileActionsPanel.setAttribute('role','dialog');
+    mobileActionsPanel.setAttribute('aria-modal','true');
+    mobileActionsPanel.setAttribute('aria-labelledby','mobileActionsTitle');
+    mobileActionsPanel.removeAttribute('aria-label');
+    mobileActionsClose.focus();
+  }else{
+    document.body.style.overflow=mobileActionsPreviousOverflow;
+    mobileActionsPanel.removeAttribute('aria-modal');
+    mobileActionsPanel.removeAttribute('aria-labelledby');
+    mobileActionsPanel.setAttribute('role','group');
+    mobileActionsPanel.setAttribute('aria-label','Header actions');
+    if(returnFocus)mobileActionsToggle.focus();
+  }
+}
+mobileActionsToggle.addEventListener('click',()=>setMobileActionsOpen(mobileActionsToggle.getAttribute('aria-expanded')!=='true',false));
+mobileActionsClose.addEventListener('click',()=>setMobileActionsOpen(false,true));
+mobileActionsBackdrop.addEventListener('click',()=>setMobileActionsOpen(false,true));
+mobileActionsPanel.addEventListener('click',e=>{const action=e.target.closest('a,button');if(action&&action!==mobileActionsClose)setMobileActionsOpen(false,false)});
+document.addEventListener('keydown',e=>{
+  if(mobileActionsToggle.getAttribute('aria-expanded')!=='true')return;
+  if(e.key==='Escape'){setMobileActionsOpen(false,true);return}
+  if(e.key==='Tab'){
+    const focusable=Array.from(mobileActionsPanel.querySelectorAll('a[href],button:not([disabled])'));
+    if(e.shiftKey&&document.activeElement===focusable[0]){e.preventDefault();focusable[focusable.length-1].focus()}
+    else if(!e.shiftKey&&document.activeElement===focusable[focusable.length-1]){e.preventDefault();focusable[0].focus()}
+  }
+});
+window.addEventListener('resize',()=>{if(window.innerWidth>700&&mobileActionsToggle.getAttribute('aria-expanded')==='true')setMobileActionsOpen(false,false)});
 $('setLangSelect').addEventListener('change',e=>{applyLang(e.target.value);applySettingsLang(e.target.value);toast('🌐 Language: '+e.target.options[e.target.selectedIndex].text)});
 $('setThemeSelect').addEventListener('change',e=>{applyTheme(e.target.value);scheduleSave();toast('🎨 Theme saved')});
 $('setModeSelect').addEventListener('change',e=>{applyMode(e.target.value);scheduleSave();toast(state.mode==='home'?'🏠 Home bodyweight plan ON':'🏋️ Gym plan ON')});

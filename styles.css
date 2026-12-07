@@ -468,15 +468,28 @@ input,select,textarea{font-size:16px}
 .inline-style-76.inline-style-76{font-size:13.5px;color:var(--muted);margin:12px 0 0}
 .inline-style-77.inline-style-77{font-weight:700;margin:12px 0 0}
 
+.mobile-actions-toggle,.mobile-actions-backdrop,.mobile-actions-heading{display:none}
 @media(max-width:700px){.topnav{display:none}.topbar{grid-template-areas:"brand" "actions"}}
 @media(max-width:540px){
   .brand{gap:8px}
   .brand .mark{width:38px;height:38px;font-size:20px}
   .brand span{font-size:11px}
-  .topbar-actions{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .topbar-actions>.build-plan-cta,.topbar-actions>.save-pill{grid-column:1/-1}
-  .topbar-actions>.build-plan-cta{width:100%;min-height:44px;padding:8px 12px;font-size:14px}
-  .topbar-actions>.support-btn,.topbar-actions>.settings-btn{width:100%;min-height:44px;padding:8px 10px;font-size:14px}
-  .topbar-actions>.save-pill{justify-content:center;min-height:34px;padding:6px 10px;font-size:12px}
-  .topbar-actions .build-plan-cta svg,.topbar-actions .support-btn svg,.topbar-actions .settings-btn svg{width:17px;height:17px}
+}
+@media(max-width:700px){
+  .topbar{display:grid;z-index:80;grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:"brand menu";gap:8px;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .brand{grid-area:brand;min-width:0;padding-right:4px}
+  .brand>div:last-child{min-width:0}
+  .brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mobile-actions-toggle{grid-area:menu;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);cursor:pointer}
+  .mobile-actions-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .mobile-actions-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:81;width:100%;height:100%;padding:0;border:0;background:rgba(0,0,0,.56)}
+  .topbar-actions{position:fixed;z-index:82;top:0;right:0;bottom:0;width:min(86vw,340px);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;gap:12px;margin:0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));overflow-y:auto;background:var(--surface);border-left:1px solid var(--line);box-shadow:-16px 0 40px rgba(0,0,0,.3);transform:translateX(105%);visibility:hidden;transition:transform .22s ease,visibility .22s ease}
+  .topbar-actions.is-open{transform:translateX(0);visibility:visible}
+  .mobile-actions-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .mobile-actions-heading h2{margin:0;font-size:18px;font-weight:800}
+  .mobile-actions-close{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);cursor:pointer}
+  .mobile-actions-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .topbar-actions>.build-plan-cta,.topbar-actions>.support-btn,.topbar-actions>.settings-btn{width:100%;min-height:48px;padding:10px 12px;font-size:14px}
+  .topbar-actions>.save-pill{width:100%;justify-content:center;min-height:38px;padding:7px 10px;font-size:12px}
+  .topbar-actions .build-plan-cta svg,.topbar-actions .support-btn svg,.topbar-actions .settings-btn svg{width:18px;height:18px}
 }

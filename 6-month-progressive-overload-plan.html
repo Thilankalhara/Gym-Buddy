@@ -16,7 +16,10 @@
   <nav class="topnav" aria-label="Main navigation">
     <a href="#todayCard">Today</a><a href="#chooserCard">Workout chooser</a><a href="#meals">Meal plan</a><a href="#saveCard">Progress</a>
   </nav>
-  <div class="topbar-actions">
+  <button class="mobile-actions-toggle" id="mobileActionsToggle" type="button" aria-label="Open quick actions" aria-expanded="false" aria-controls="topbarActions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="mobile-actions-backdrop" id="mobileActionsBackdrop" type="button" aria-label="Close quick actions" hidden></button>
+  <div class="topbar-actions" id="topbarActions" role="group" aria-label="Header actions">
+    <div class="mobile-actions-heading"><h2 id="mobileActionsTitle">Quick actions</h2><button class="mobile-actions-close" id="mobileActionsClose" type="button" aria-label="Close quick actions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <a class="build-plan-cta" href="#builderCard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m4-9v12m10-12v12m4-9v6M7 12h10"/></svg><span>Build my full-body plan</span></a>
     <a class="support-btn" href="https://ko-fi.com/thilankalhara" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 4c1.5 0 1.5 2 3 2s1.5-2 3-2"/></svg><span>Support me</span></a>
     <button class="settings-btn" id="btnSettings" type="button" aria-haspopup="dialog" data-i18n="settingsBtn">⚙️ Settings</button>
