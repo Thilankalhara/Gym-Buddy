@@ -20,6 +20,10 @@ let state={mode:'gym',pbMode:'gym',theme:'system',lang:'en',squat:60,bench:40,de
    typeof guards, and reading a later `let` before its declaration throws a
    TDZ ReferenceError that killed the whole script before initToday() ran. */
 let todaySession=null;
+state.checklistMarks=[];
+state.checklistDate='';
+state.checklistTimeZone='';
+let checklistDateResolved=false;
 let saveAllowed=null; try{saveAllowed=localStorage.getItem('strong6m_consent')}catch(e){}
 let saveTimer=null;
 const phases=[
@@ -388,11 +392,26 @@ function saveNow(showToast){
   if(showToast)toast(saveAllowed==='yes'?'✓ Saved in this browser':'Saved for this visit only');
 }
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveNow(false),400)}
+function saveChecklistState(){
+  if(saveAllowed!=='yes')return;
+  try{localStorage.setItem('strong6m_checklist_v1',JSON.stringify({date:state.checklistDate,marks:state.checklistMarks}))}catch(e){}
+}
+function loadChecklistState(){
+  if(saveAllowed!=='yes')return;
+  try{
+    const saved=JSON.parse(localStorage.getItem('strong6m_checklist_v1')||'null');
+    if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved.date)&&Array.isArray(saved.marks)){
+      state.checklistDate=saved.date;
+      state.checklistMarks=saved.marks.map(Boolean);
+    }
+  }catch(e){}
+}
 function clearSavedData(){
   try{localStorage.removeItem('strong6m_plan_v2');localStorage.removeItem('strong6m_consent')}catch(e){}
+  try{localStorage.removeItem('strong6m_checklist_v1')}catch(e){}
   document.cookie='strong6m_lang=; max-age=0; path=/';
   document.cookie='strong6m_prefs=; max-age=0; path=/';
-  saveAllowed=null;state.custom=[];state.logs=[];state.notes=[];state.cycle=1;state.programId='fullbody-v1';state.week=1;state.phase=0;state.todayDay=1;state.chooserCat='chest';state.profile=null;state.mealCountry='LK';state.mealActivity='moderate';
+  saveAllowed=null;state.custom=[];state.logs=[];state.notes=[];state.checklistDate='';state.checklistMarks=[];state.cycle=1;state.programId='fullbody-v1';state.week=1;state.phase=0;state.todayDay=1;state.chooserCat='chest';state.profile=null;state.mealCountry='LK';state.mealActivity='moderate';
   $('inWeek').value=1;$('phaseSelect').value=0;
   syncWeek();renderPhases();renderWeeks();
   if(typeof renderCycleInfo==='function')renderCycleInfo();
@@ -633,8 +652,48 @@ function renderContent(){
   renderMealPlan(c);
   const tl=$('tipsList');if(tl)tl.innerHTML=c.tips.map(s=>`<li>${esc(s)}</li>`).join('');
   const wl=$('wrongsList');if(wl)wl.innerHTML=c.wrongs.map(s=>`<li>${esc(s)}</li>`).join('');
-  const cl=$('checkList');if(cl)cl.innerHTML=c.checks.map(s=>`<li>${esc(s)}</li>`).join('');
+  renderChecklist(c.checks);
 }
+function checklistDateKey(now){
+  now=now||new Date();
+  if(state.checklistTimeZone){
+    try{
+      const parts=new Intl.DateTimeFormat('en-US',{timeZone:state.checklistTimeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+      const values={};parts.forEach(part=>{values[part.type]=part.value});
+      if(values.year&&values.month&&values.day)return values.year+'-'+values.month+'-'+values.day;
+    }catch(e){}
+  }
+  return localDateStr(now);
+}
+function syncChecklistDate(){
+  const today=checklistDateKey();
+  if(!state.checklistDate){state.checklistDate=today;return true}
+  if(!checklistDateResolved||state.checklistDate===today)return false;
+  state.checklistDate=today;state.checklistMarks=[];
+  return true;
+}
+function renderChecklist(items){
+  const list=$('checkList');if(!list)return;
+  const reset=syncChecklistDate();
+  if(!Array.isArray(state.checklistMarks))state.checklistMarks=[];
+  list.innerHTML=items.map((item,index)=>`<li><label class="check-item"><input type="checkbox" data-check-index="${index}"${state.checklistMarks[index]?' checked':''}><span>${esc(item)}</span></label></li>`).join('');
+  if(reset){scheduleSave();saveChecklistState()}
+}
+const checklistElement=$('checkList');
+if(checklistElement)checklistElement.addEventListener('change',event=>{
+  const checkbox=event.target.closest('input[data-check-index]');if(!checkbox)return;
+  if(syncChecklistDate())renderChecklist((CONTENT_I18N[state.lang]||CONTENT_I18N.en).checks);
+  else state.checklistMarks[+checkbox.dataset.checkIndex]=checkbox.checked;
+  scheduleSave();saveChecklistState();
+});
+function refreshChecklistDate(){
+  if(!syncChecklistDate())return;
+  renderChecklist((CONTENT_I18N[state.lang]||CONTENT_I18N.en).checks);
+  scheduleSave();saveChecklistState();
+}
+window.addEventListener('focus',refreshChecklistDate);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshChecklistDate()});
+setInterval(refreshChecklistDate,60000);
 (function initMealControls(){
   const country=$('mealCountry');
   if(country)country.addEventListener('change',()=>{state.mealCountry=COUNTRY_CODES.includes(country.value)?country.value:'LK';renderMealPlan(CONTENT_I18N[state.lang]||CONTENT_I18N.en);scheduleSave()});
@@ -922,7 +981,7 @@ const _ab=$('btnAddExercise');if(_ab)_ab.addEventListener('click',()=>{
   syncFromInputs();renderCustom();renderSplit();renderGuides();
   document.getElementById('customPlan').scrollIntoView({behavior:'smooth'});
 });
-$('fileInput').addEventListener('change',e=>handleFile(e.target.files[0]));
+$('fileInput').addEventListener('change',e=>{handleFile(e.target.files[0]);e.target.value=''});
 const dz=$('dropZone');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');handleFile(e.dataTransfer.files[0])});
 const fallback=[{name:"Barbell Squat",cat:"Legs"},{name:"Bench Press",cat:"Chest"},{name:"Deadlift",cat:"Back"},{name:"Barbell Row",cat:"Back"},{name:"Overhead Press",cat:"Shoulders"},{name:"Romanian Deadlift",cat:"Legs"}];
 function showEx(list){window.__lastExList=list;const container=$('exList');container.textContent='';list.forEach(x=>{const div=document.createElement('div');div.className='ex-item';const b=document.createElement('b');b.textContent=(typeof locItemName==='function'&&x.name)?locItemName(x.name):(x.name||'');const s=document.createElement('span');s.style.color='var(--muted)';const catEn=x.cat||x.category||'';const catKey={Legs:'legs',Chest:'chest',Back:'back',Shoulders:'shoulders',Arms:'arms',Abs:'core'}[catEn];s.textContent=(catKey&&typeof CT==='function')?CT('cat_'+catKey):catEn;const a=document.createElement('a');a.href=ytSearch('how to '+(x.name||'')+' proper form');a.target='_blank';a.rel='noopener';a.textContent=(typeof T==='function')?T('gWatch'):'▶ Watch on YouTube';a.style.display='inline-block';a.style.marginTop='6px';a.style.fontSize='13px';div.appendChild(b);div.appendChild(s);div.appendChild(document.createElement('br'));div.appendChild(a);container.appendChild(div);})}
@@ -977,9 +1036,11 @@ renderGuides();
 $('inWeek').addEventListener('input',syncFromInputs);
 function setConsent(v){saveAllowed=v;try{localStorage.setItem('strong6m_consent',v)}catch(e){} $('cookieBanner').classList.remove('show'); if(v==='yes'){saveNow(false);toast('✓ Saving on this device is ON')} else {setSaveStatus('This visit only — not saved after you close');toast('OK — this visit only')}}
 $('btnCookieYes').addEventListener('click',()=>setConsent('yes'));
+$('btnCookieYes').addEventListener('click',saveChecklistState);
 $('btnCookieNo').addEventListener('click',()=>setConsent('no'));
 if(saveAllowed===null)$('cookieBanner').classList.add('show');
 const restored=loadSaved();
+loadChecklistState();
 renderPhases();renderWeeks();renderSplit();syncFromInputs();
 /* NOTE: the initial applyLang() call lives at the very end of this script —
    it must run only after SET_I18N / applySettingsLang are initialized,
@@ -1087,6 +1148,7 @@ $('setExportCsv').addEventListener('click',()=>$('btnExportCsv').click());
 $('setImportInput').addEventListener('change',e=>{handleFile(e.target.files[0]);e.target.value='';closeSettings()});
 $('setGoImport').addEventListener('click',()=>{closeSettings();document.getElementById('import').scrollIntoView({behavior:'smooth'})});
 $('setSaveOn').addEventListener('click',()=>setConsent('yes'));
+$('setSaveOn').addEventListener('click',saveChecklistState);
 $('setSaveOff').addEventListener('click',()=>setConsent('no'));
 $('setClearData').addEventListener('click',()=>{
   if(!confirm(CLEAR_SAVED_DATA_CONFIRMATIONS[state.lang]||CLEAR_SAVED_DATA_CONFIRMATIONS.en))return;
@@ -1132,12 +1194,19 @@ function todayDateInit(){const now=new Date();state.todayDateObj=now;state.today
 function fetchOnlineDate(){
   let done=false;
   const ctrl=('AbortController' in window)?new AbortController():null;
-  const to=ctrl?setTimeout(()=>{try{ctrl.abort()}catch(e){}},4500):null;
-  fetch('https://worldtimeapi.org/api/ip',{signal:ctrl?ctrl.signal:undefined}).then(r=>r.ok?r.json():Promise.reject(new Error('bad'))).then(j=>{
+  const finish=timeZone=>{
     if(done)return;done=true;if(to)clearTimeout(to);
+    state.checklistTimeZone='';
+    if(timeZone){try{new Intl.DateTimeFormat('en-US',{timeZone:timeZone}).format(new Date());state.checklistTimeZone=timeZone}catch(e){}}
+    checklistDateResolved=true;refreshChecklistDate();
+  };
+  const to=setTimeout(()=>{if(ctrl){try{ctrl.abort()}catch(e){}}finish(null)},4500);
+  fetch('https://worldtimeapi.org/api/ip',{signal:ctrl?ctrl.signal:undefined}).then(r=>r.ok?r.json():Promise.reject(new Error('bad'))).then(j=>{
+    if(done)return;
     const dt=j&&(j.datetime||j.utc_datetime);const d=dt?new Date(dt):null;
     if(d&&!isNaN(d.getTime())){state.todayDateObj=d;state.todayDateStr=localDateStr(d);updateTodayDateText();renderLogHistory()}
-  }).catch(()=>{if(to)clearTimeout(to)});
+    finish(j&&typeof j.timezone==='string'?j.timezone:null);
+  }).catch(()=>finish(null));
 }
 function suggestTodayDay(){
   if(state.logs&&state.logs.length){const sorted=state.logs.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));const last=sorted[0];if(last&&last.day>=1&&last.day<=4)return (last.day%4)+1}

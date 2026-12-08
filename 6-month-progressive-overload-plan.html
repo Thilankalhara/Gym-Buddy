@@ -329,9 +329,11 @@
     <div>
       <div>
         <div class="drop" id="dropZone">
-          <strong data-i18n="dropTitle">Drop your file here or tap to choose</strong>
-          <p data-i18n="dropHelp" class="inline-style-44">Works with BOTH formats — weights only, or weights + a list of new exercises</p>
-          <input type="file" id="fileInput" accept=".json,.csv,.txt" class="inline-style-45">
+          <label class="drop-picker" for="fileInput">
+            <strong data-i18n="dropTitle">Drop your file here or tap to choose</strong>
+            <span data-i18n="dropHelp" class="inline-style-44">Works with BOTH formats — weights only, or weights + a list of new exercises</span>
+            <input type="file" id="fileInput" accept=".json,.csv,.txt,application/json,text/csv,text/plain,application/vnd.ms-excel" class="inline-style-45">
+          </label>
           <div class="import-help">
             <b data-i18n="importHelpTitle">Two file shapes are understood:</b><br>
             <span data-i18n="importHelp1">1 · Weights only —</span> <code>{"squat":110,"bench":85,"deadlift":140,"ohp":55,"increase":2.5}</code><br>
@@ -521,7 +523,7 @@
         <button class="btn" id="setExportJson" type="button" data-i18n="btnJson">⬇ Export JSON</button>
         <button class="btn secondary" id="setExportCsv" type="button" data-i18n="btnCsv">⬇ Export CSV</button>
         <label class="btn ghost inline-style-53" for="setImportInput" data-i18n="setImportBtn">⬆ Import a file</label>
-        <input type="file" id="setImportInput" accept=".json,.csv,.txt" hidden>
+        <input type="file" id="setImportInput" accept=".json,.csv,.txt,application/json,text/csv,text/plain,application/vnd.ms-excel" hidden>
         <button class="btn ghost" id="setGoImport" type="button" data-i18n="setGoImport">Open full Import / Export ↓</button>
       </div>
       <p data-i18n="setFilesDesc" class="inline-style-54">Import JSON / CSV with your weights — or with brand-new exercises — and the plan rebuilds. Works in Gym and Home mode.</p>

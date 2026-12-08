@@ -78,6 +78,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .workout ul{margin:10px 0 0;padding-left:18px;font-size:14px}
 .drop{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;background:var(--bg)}
 .drop.drag{border-color:var(--accent);background:#FFF1E6}
+.drop-picker{display:block;cursor:pointer}
+.drop-picker>span{display:block}
 .ex-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 @media(max-width:700px){.ex-list{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.ex-list{grid-template-columns:1fr}}
@@ -230,7 +232,10 @@ input,select,textarea{font-size:16px}
 .tip-list,.check-list{list-style:none;margin:0;padding:0}
 .tip-list li,.check-list li{padding:10px 0 10px 30px;position:relative;border-bottom:1px solid var(--line);font-size:15px}
 .tip-list li:last-child,.check-list li:last-child{border-bottom:0}
-.check-list li::before{content:"";position:absolute;left:2px;top:14px;width:14px;height:14px;border-radius:4px;border:2px solid var(--accent2)}
+.check-list li{padding:10px 0}
+.check-item{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.check-item input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--accent)}
+.check-item input[type=checkbox]:checked+span{text-decoration:line-through;color:var(--muted)}
 .tip-list li::before{content:"\2713";position:absolute;left:2px;top:10px;font-weight:800;color:var(--accent2)}
 .wrong-list{list-style:none;margin:0;padding:0}
 .wrong-list li{padding:10px 0 10px 30px;position:relative;border-bottom:1px solid var(--line);font-size:15px}
