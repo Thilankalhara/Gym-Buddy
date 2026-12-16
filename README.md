@@ -22,8 +22,9 @@ Gym Buddy is a responsive static web app: no account, framework, build step, or 
 - Automatic next-week targets after all four workout days are saved with every set marked done.
 - Deload weeks and recurring training cycles.
 - Workout chooser, exercise guides, animations, and video links.
-- Licensed exercise reference media with in-app source links; see [image credits](./EXERCISE-IMAGE-CREDITS.md).
+- Licensed exercise reference media with in-app source links; exercise GIFs load from separate local assets to keep JavaScript bundles light. See [image credits](./EXERCISE-IMAGE-CREDITS.md).
 - Workout history, notes, custom exercises, and JSON import/export.
+- CSV plan exports include saved profile details when available, so imports can restore calorie and protein estimates.
 - Country-based budget meal ideas and personalized adult calorie/protein estimates; no live local prices.
 - English, Sinhala, French, Tamil, Arabic (RTL), and Spanish.
 - Responsive interface with a green theme and keyboard focus styles.
