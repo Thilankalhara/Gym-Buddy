@@ -22,7 +22,7 @@
     <div class="mobile-actions-heading"><h2 id="mobileActionsTitle">Quick actions</h2><button class="mobile-actions-close" id="mobileActionsClose" type="button" aria-label="Close quick actions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <a class="build-plan-cta" href="#builderCard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m4-9v12m10-12v12m4-9v6M7 12h10"/></svg><span>Build my full-body plan</span></a>
     <a class="support-btn" href="https://ko-fi.com/thilankalhara" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M9 4c1.5 0 1.5 2 3 2s1.5-2 3-2"/></svg><span>Support me</span></a>
-    <button class="settings-btn" id="btnSettings" type="button" aria-haspopup="dialog" data-i18n="settingsBtn">⚙️ Settings</button>
+    <button class="settings-btn" id="btnSettings" type="button" aria-haspopup="dialog"><svg class="settings-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.28 7.28 0 0 0-1.63-.94l-.36-2.54A.49.49 0 0 0 13.87 2h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.59.23-1.14.55-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.63 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.05.31-.08.63-.08.95s.03.63.08.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .61.22l2.39-.96c.49.39 1.04.71 1.63.94l.36 2.54a.49.49 0 0 0 .49.42h3.84a.49.49 0 0 0 .49-.42l.36-2.54c.59-.23 1.14-.55 1.63-.94l2.39.96a.5.5 0 0 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span data-i18n="settingsBtn">Settings</span></button>
     <div class="save-pill" id="savePill" role="status"><span class="save-dot"></span><span id="saveStatus" data-i18n="saveReady">Auto-save ready — in this browser</span></div>
   </div>
 </header>
@@ -87,12 +87,14 @@
   <!-- TODAY'S WORKOUT — auto-filled, no manual exercise entry -->
   <section class="card inline-style-7" id="todayCard">
     <h2 data-today-i18n="todayTitle">▶ Today's Workout — Just Train &amp; Tap</h2>
-    <p class="sub" data-today-i18n="todayDesc">No typing. Your workout for today is filled in automatically from your Weekly Split — Gym, Home and imported exercises included. Watch the GIF, tap ▶ Video for the full guide, count your sets and reps under each exercise, then tap Save. The date is set automatically for you.</p>
+    <p class="sub" data-today-i18n="todayDesc">Track the reps you complete in each set. Saving your workout adapts the next exposure from your results.</p>
+    <p class="today-performance-help" data-today-i18n="performanceHelp">Use + / − to enter the reps you actually completed, then mark the set done. The next session adjusts its rep target from your log.</p>
     <div class="today-date"><span aria-hidden="true" class="inline-style-8">📅</span><div class="inline-style-9"><b id="todayDateText">Loading today's date…</b><br><span id="todayWeekText"></span></div><span data-today-i18n="todayDateAuto">Date set automatically</span></div>
     <div class="today-tabs" id="todayDayTabs" role="group" aria-label="Choose training day"></div>
     <div id="todayList"></div>
     <div class="progress-track" aria-hidden="true"><div class="progress-fill inline-style-10" id="todayProgressFill"></div></div>
     <p id="todayProgressText" aria-live="polite" class="inline-style-6"></p>
+    <div id="weeklyMuscleVolume" class="weekly-volume" aria-live="polite"></div>
     <div class="inline-style-11">
       <button class="btn big" id="btnSaveToday" type="button">💾 <span data-today-i18n="saveWorkout">Save today's workout</span></button>
       <span id="todaySaveMsg" aria-live="polite" class="inline-style-12"></span>
@@ -144,16 +146,7 @@
   <!-- HOME PLAN INTRO (shown in Home mode) -->
   <section class="card" id="homeCard" hidden>
     <h2 data-i18n="homeTitle">🏠 Home Plan — How Bodyweight Overload Works</h2>
-    <p class="sub" data-i18n="homeDesc">No weights? No problem. At home you overload differently — the same idea as adding kg in the gym, using these 6 levers. Each week, pick ONE lever for ONE exercise. Your weekly rep targets are in “The 4 Phases” table below, and every home exercise has a GIF + YouTube guide further down.</p>
-    <div class="grid2">
-      <div class="home-rule"><b data-i18n="homeR1T">1 · Add reps</b><p data-i18n="homeR1D">Push-Up 10 last week? Aim for 11–12 this week. The phases table adds +1 rep most weeks for you.</p></div>
-      <div class="home-rule"><b data-i18n="homeR2T">2 · Add a set</b><p data-i18n="homeR2D">Go from 3 sets to 4 sets — for one exercise in a workout only, not everything at once.</p></div>
-      <div class="home-rule"><b data-i18n="homeR3T">3 · Harder variation</b><p data-i18n="homeR3D">When you hit the top of a rep range with clean form, climb the ladder on each guide card: Push-Up → Decline → Pike → Wall Handstand Push-Up.</p></div>
-      <div class="home-rule"><b data-i18n="homeR4T">4 · Slow the tempo</b><p data-i18n="homeR4D">Lower for 3 seconds (3-0-1). Same reps, much harder — use it before jumping to a harder variation.</p></div>
-      <div class="home-rule"><b data-i18n="homeR5T">5 · Backpack load</b><p data-i18n="homeR5D">A backpack with books or water bottles (start ~2 kg, add ~1 kg a month) turns squats, push-ups and rows into weighted work at home.</p></div>
-      <div class="home-rule"><b data-i18n="homeR6T">6 · Rest-pause</b><p data-i18n="homeR6D">At failure, rest 15 seconds, then do 2–3 more reps. Last set only.</p></div>
-    </div>
-    <p data-i18n="homeRuleNote" class="inline-style-17"><b>Rule:</b> only move up a level when every set hits the target reps with good form. Every 4th week is still a deload — fewer reps, easier variation.</p>
+    <p class="sub">No equipment or online AI is needed. Gym Buddy uses your saved workout logs to progress reps, advance to harder bodyweight variations, and then add controlled lowering or pauses. Progress carries across 24-week cycles, with a recovery deload every fourth week. Increase difficulty only after every set reaches its target; at the practical bodyweight limit, use a coach or add appropriate resistance rather than forcing endless reps.</p>
   </section>
 
   <!-- BASELINE CHECKER -->
@@ -191,9 +184,9 @@
       <p class="pb-mode-hint" id="pbModeHint">Gym selected: the builder uses your Baseline Checker lifts (above) — or estimates from body weight — and builds the plan in kg.</p>
     </div>
     <div class="grid4">
-      <div><label for="pbAge" data-builder-i18n="age">Age (years)</label><input type="number" id="pbAge" value="25" min="10" max="90" inputmode="numeric"></div>
-      <div><label for="pbHeight" data-builder-i18n="height">Height (cm)</label><input type="number" id="pbHeight" value="170" min="120" max="230" inputmode="decimal"></div>
-      <div><label for="pbWeight" data-builder-i18n="weightKg">Body weight (kg)</label><input type="number" id="pbWeight" value="65" min="30" max="250" inputmode="decimal"></div>
+      <div><label for="pbAge" data-builder-i18n="age">Age (years)</label><input type="number" id="pbAge" min="10" max="90" inputmode="numeric"></div>
+      <div><label for="pbHeight" data-builder-i18n="height">Height (cm)</label><input type="number" id="pbHeight" min="120" max="230" inputmode="decimal"></div>
+      <div><label for="pbWeight" data-builder-i18n="weightKg">Body weight (kg)</label><input type="number" id="pbWeight" min="30" max="250" inputmode="decimal"></div>
       <div><label for="pbSex" data-builder-i18n="sex">Sex</label><select id="pbSex"><option value="male" data-builder-i18n="male">Male</option><option value="female" data-builder-i18n="female">Female</option></select></div>
     </div>
     <div class="grid2 inline-style-21">
@@ -325,21 +318,14 @@
   <!-- IMPORT / EXPORT -->
   <section class="card" id="import">
     <h2 data-i18n="importTitle">📁 Import &amp; Export</h2>
-    <p class="sub" data-i18n="importDesc">Import a plan file to auto-adjust your overload, including files with new exercises. Supports JSON and CSV.</p>
+    <p class="sub">Import a file to update or restore your training plan.</p>
     <div>
       <div>
         <div class="drop" id="dropZone">
           <label class="drop-picker" for="fileInput">
             <strong data-i18n="dropTitle">Drop your file here or tap to choose</strong>
-            <span data-i18n="dropHelp" class="inline-style-44">Works with BOTH formats — weights only, or weights + a list of new exercises</span>
             <input type="file" id="fileInput" accept=".json,.csv,.txt,application/json,text/csv,text/plain,application/vnd.ms-excel" class="inline-style-45">
           </label>
-          <div class="import-help">
-            <b data-i18n="importHelpTitle">Two file shapes are understood:</b><br>
-            <span data-i18n="importHelp1">1 · Weights only —</span> <code>{"squat":110,"bench":85,"deadlift":140,"ohp":55,"increase":2.5}</code><br>
-            <span data-i18n="importHelp2">2 · New exercises (generated anywhere) —</span> <code>{"exercises":[{"name":"Leg Extension","day":1,"sets":3,"reps":12,"weight":30,"muscle":"Quads"}]}</code><br>
-            <span data-i18n="importHelp3">CSV works too, one exercise per row: exercise,day,sets,reps,weight,muscle — then Leg Extension,1,3,12,30,Quads. Column names are flexible, days can be grouped, and a plain JSON list of exercises is fine. New exercises are added to your split, guides and progression.</span>
-          </div>
         </div>
         <div id="importResult" aria-live="polite" class="inline-style-46"></div>
         <div class="inline-style-34">
@@ -373,10 +359,8 @@
   <section class="card" id="meals">
     <h2 data-i18n="mealTitle">🍽️ Meal Plan — Eat to Grow</h2>
     <p class="sub" id="mealDesc">Use your Plan Builder details to set daily calorie and protein targets, then choose your country for low-cost local meal ideas.</p>
-    <div class="grid2 inline-style-21">
-      <div><label for="mealCountry">Country</label><select id="mealCountry"></select></div>
-      <p class="sub" id="mealCountryNote" aria-live="polite"></p>
-    </div>
+    <div class="meal-country-control"><label for="mealCountry">Country</label><select id="mealCountry"></select></div>
+    <p class="sub" id="mealCountryNote" aria-live="polite"></p>
     <div class="kcal-grid" id="kcalGrid"></div>
     <div class="note-box" id="mealTargetNote" aria-live="polite"></div>
     <div class="grid3 inline-style-21" id="mealDays"></div>
@@ -486,7 +470,7 @@
 <div class="modal-overlay" id="settingsOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="inline-style-50">
-      <h2 id="settingsTitle">⚙️ Settings</h2>
+      <h2><svg class="settings-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.28 7.28 0 0 0-1.63-.94l-.36-2.54A.49.49 0 0 0 13.87 2h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.59.23-1.14.55-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.63 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.05.31-.08.63-.08.95s.03.63.08.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .61.22l2.39-.96c.49.39 1.04.71 1.63.94l.36 2.54a.49.49 0 0 0 .49.42h3.84a.49.49 0 0 0 .49-.42l.36-2.54c.59-.23 1.14-.55 1.63-.94l2.39.96a.5.5 0 0 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span id="settingsTitle">Settings</span></h2>
       <button class="btn ghost inline-style-51" id="btnCloseSettings" type="button" data-i18n="btnClose">✕ Close</button>
     </div>
     <div class="set-group">
@@ -554,7 +538,7 @@
           <li>Follow today's workout, log your sets, and save completed training days.</li>
           <li>Open Meal Plan and choose your country for local food ideas and daily nutrition targets.</li>
           <li class="important-warning"><b>Important — data can be lost:</b> Choose <b>Allow saving</b> to keep data in this browser. <b>This visit only</b> data is lost when you close the page. Clearing browser/site data or using <b>Clean cookies &amp; clear all saved data</b> removes saved data; browser data also does not automatically transfer to another device or browser. Building a replacement plan clears the current week, workout history, and imported exercises.</li>
-          <li class="important-warning"><b>Back up first:</b> Before clearing data or replacing a plan, use Settings → Import / Export → <b>Export JSON</b>. Use <b>Import a file</b> to load a plan export; importing a Gym Buddy plan export creates the next cycle from its peak weights, not an exact restore of the current week. Workout logs and notes are separate downloads from Today's Workout and Notes, and cannot currently be imported.</li>
+          <li class="important-warning"><b>Back up first:</b> Before clearing data or replacing a plan, use Settings → Import / Export → <b>Export JSON</b>. Importing a new Gym Buddy backup restores its workout history and resumes at the next unfinished training day. Older plan exports start the next cycle from their peak weights. Notes remain a separate download and cannot currently be imported.</li>
         </ol>
       </details>
     </div>

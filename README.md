@@ -17,9 +17,12 @@ Gym Buddy is a responsive static web app: no account, framework, build step, or 
 - Four-day full-body gym and bodyweight plans.
 - Plan Builder targets based on age, body measurements, experience, goal, gym baselines, or bodyweight tests.
 - Progressive overload driven by saved sets, reps, and weights.
+- Rep-driven progression that adjusts targets from logged reps without reducing sets for underperformance.
+- Bodyweight starting targets based on push-up, squat, and plank baseline tests.
 - Automatic next-week targets after all four workout days are saved with every set marked done.
 - Deload weeks and recurring training cycles.
 - Workout chooser, exercise guides, animations, and video links.
+- Licensed exercise reference media with in-app source links; see [image credits](./EXERCISE-IMAGE-CREDITS.md).
 - Workout history, notes, custom exercises, and JSON import/export.
 - Country-based budget meal ideas and personalized adult calorie/protein estimates; no live local prices.
 - English, Sinhala, French, Tamil, Arabic (RTL), and Spanish.
@@ -67,9 +70,11 @@ Keep each HTML page beside its matching CSS and JavaScript files.
 ## How progression works
 
 1. Select the training mode and build a plan.
-2. Record your reps and mark each set complete, then save each training day.
+2. Record the reps you completed in each set and mark each set complete before saving the training day.
 3. After all four days in the week are saved as complete, saving the fourth day advances the plan and recalculates targets from the logged performance.
 4. Every fourth week is a deload. Training continues through recurring cycles.
+
+Completed sets with at least one rep count toward the weekly muscle-volume summary. If you complete fewer reps than prescribed, the next exposure lowers its rep target to reflect your performance; successful sessions gradually increase it. Low-rep sessions do not reduce set counts. Bodyweight baseline tests set conservative starting targets, which continue adapting from workout logs across recurring training cycles.
 
 ### Research-informed training
 
