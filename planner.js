@@ -2110,6 +2110,7 @@ function finalizeImportedCycle(next,src){
   const ni=Math.max(1,Math.round((((src&&+src.increase)||state.inc)-0.5)*2)/2);
   const ii=$('inInc');if(ii)ii.value=ni;
   syncFromInputs();renderCycleInfo();
+  todaySession=null;buildTodaySession();renderToday();
   lastBuiltPlan={profile:state.profile,cycle:next,inc:ni,starts:state.mode==='gym'?{squat:state.squat,bench:state.bench,dead:state.dead,ohp:state.ohp}:null,homeTargets:(state.profile&&state.profile.targets)||null,mode:state.mode,programId:state.programId};
   renderBuiltPlan(lastBuiltPlan,true);
   const ir=$('importResult');
