@@ -729,6 +729,17 @@ function mealCountryName(code){
 function mealRegionKey(code){
   return Object.keys(MEAL_REGION_CODES).find(key=>MEAL_REGION_CODES[key].includes(code))||'global';
 }
+function syncImportedMealProfile(profile){
+  if(!profile||typeof profile!=='object')return;
+  state.profile=profile;
+  const age=$('pbAge'),height=$('pbHeight'),weight=$('pbWeight'),sex=$('pbSex'),goal=$('pbGoal');
+  if(age)age.value=profile.age==null?'':profile.age;
+  if(height)height.value=profile.heightCm==null?'':profile.heightCm;
+  if(weight)weight.value=profile.weightKg==null?'':profile.weightKg;
+  if(sex)sex.value=profile.sex==='female'?'female':'male';
+  if(goal)goal.value=['muscle','strength','lose','fit','maintain'].includes(profile.goal)?profile.goal:'muscle';
+  renderMealPlan(CONTENT_I18N[state.lang]||CONTENT_I18N.en);
+}
 function calculateMealTargets(){
   const ageField=$('pbAge'),heightField=$('pbHeight'),weightField=$('pbWeight');
   let profile=state.profile;
@@ -1068,7 +1079,7 @@ function handleFile(file){
           MAIN_ALIASES.forEach(m=>{const v=numVal(pickField(data,m.names.concat(m.label.toLowerCase())));if(v!=null&&v>0)direct[m.input]=v});
           const inc=numVal(pickField(data,['increase','weekly increase']));if(inc!=null&&inc>0&&inc<=10)direct.__inc=inc;
           const fileMode=data.pbMode||(data.profile&&data.profile.pbMode)||(data.trainingType==='bodyweight'?'home':data.trainingType==='gym'?'gym':null)||data.mode;if((fileMode==='home'||fileMode==='gym')&&typeof applyMode==='function')applyMode(fileMode);
-          if(data.profile&&typeof data.profile==='object'){state.profile=data.profile;renderMealPlan(CONTENT_I18N[state.lang]||CONTENT_I18N.en)}
+          if(data.profile&&typeof data.profile==='object')syncImportedMealProfile(data.profile);
           applyImported(Object.assign({},res.mainUpdates,direct),res.exercises,file.name);
           if(resume)finalizeImportedBackup();
           else if(cd&&typeof finalizeImportedCycle==='function')finalizeImportedCycle(cd.nextCycle,data);
@@ -2395,7 +2406,7 @@ function detectCycleData(data){
 function finalizeImportedCycle(next,src){
   state.cycle=next;
   state.programId=createProgramId();
-  if(src&&src.profile&&typeof src.profile==='object')state.profile=src.profile;
+  if(src&&src.profile&&typeof src.profile==='object')syncImportedMealProfile(src.profile);
   const importedMode=(src&&(src.pbMode||(src.profile&&src.profile.pbMode)||(src.trainingType==='bodyweight'?'home':src.trainingType==='gym'?'gym':null)||src.mode));if((importedMode==='home'||importedMode==='gym')&&typeof applyMode==='function')applyMode(importedMode);
   state.week=1;const iw=$('inWeek');if(iw)iw.value=1;
   state.phase=0;const ps=$('phaseSelect');if(ps)ps.value=0;
