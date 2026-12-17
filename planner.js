@@ -867,8 +867,8 @@ function getData(){return {app:'strong-in-6-months',version:3,squat:state.squat,
 $('btnExportJson').addEventListener('click',()=>download('progressive-overload-plan.json',JSON.stringify(getData(),null,2),'application/json'));
 $('btnExportCsv').addEventListener('click',()=>{
   const profile=mealProfileForExport()||{};
-  const profileHead=',age,height_cm,weight_kg,sex,goal';
-  const profileRow=[profile.age,profile.heightCm,profile.weightKg,profile.sex,profile.goal].map(csvCell).join(',');
+  const profileHead=',age,height_cm,weight_kg,sex,goal,week,cycle';
+  const profileRow=[profile.age,profile.heightCm,profile.weightKg,profile.sex,profile.goal,state.week,state.cycle].map(csvCell).join(',');
   if(state.custom&&state.custom.length){
     const head='exercise,day,sets,reps,weight,muscle'+profileHead+'\n';
     const rows=state.custom.map(c=>[csvCell(c.name),csvCell(c.dayLabel||c.day),c.sets,csvCell(c.reps),c.weight||'',csvCell(c.muscle||''),profileRow].join(',')).join('\n');
@@ -1020,11 +1020,13 @@ function resumablePlanBackup(data){
   return {week:week,cycle:Math.max(1,Math.floor(+data.cycle)||Math.floor((week-1)/24)+1),programId:data.programId,mode:mode,todayDay:nextDay,logs:logs,homeExerciseStages:cleanHomeExerciseStages(data.homeExerciseStages)};
 }
 function applyImported(mainUpdates,rawExercises,sourceLabel){
-  let mainCount=0,newCount=0,updatedCount=0,knownCount=0,skipped=0;
+  let mainCount=0,newCount=0,updatedCount=0,knownCount=0,skipped=0,progressRestored=false;
   const addedNames=[];
   MAIN_ALIASES.forEach(m=>{if(mainUpdates[m.input]!=null){$(m.input).value=mainUpdates[m.input];mainCount++}});
   if(mainUpdates.__inc!=null)$('inInc').value=mainUpdates.__inc;
   if(mainUpdates.__profile)syncImportedMealProfile(mainUpdates.__profile);
+  if(Number.isFinite(mainUpdates.__week)&&mainUpdates.__week>=1){$('inWeek').value=Math.floor(mainUpdates.__week);progressRestored=true}
+  if(Number.isFinite(mainUpdates.__cycle)&&mainUpdates.__cycle>=1){state.cycle=Math.floor(mainUpdates.__cycle);progressRestored=true}
   (rawExercises||[]).forEach(ex=>{
     if(!ex||!ex.name){skipped++;return}
     const alias=mainAliasFor(ex.name);
@@ -1041,8 +1043,10 @@ function applyImported(mainUpdates,rawExercises,sourceLabel){
   if(updatedCount)parts.push(updatedCount+' existing imported exercise'+(updatedCount>1?'s':'')+' updated');
   if(knownCount)parts.push(knownCount+' already in the built-in plan (kept as-is)');
   if(skipped)parts.push(skipped+' row'+(skipped>1?'s':'')+' skipped (no name)');
+  if(progressRestored)parts.push('Training progress restored: Cycle '+state.cycle+', Week '+state.week);
   if(!parts.length){$('importResult').textContent='⚠ No workout data was found in that file. Try another file or a template.';return false}
   $('importResult').innerHTML='✓ Imported from '+esc(sourceLabel)+' — plan rebuilt.<br>'+parts.map(esc).join('<br>');
+  saveNow(false);
   toast(newCount?('✓ '+newCount+' new exercise'+(newCount>1?'s':'')+' added to your plan'):'File imported — overload adjusted ✓');
   if(newCount||updatedCount)document.getElementById('customPlan').scrollIntoView({behavior:'smooth'});
   return true;
@@ -1071,6 +1075,8 @@ function handleFile(file){
           const direct={};
           MAIN_ALIASES.forEach(m=>{const v=numVal(pickField(data,m.names.concat(m.label.toLowerCase())));if(v!=null&&v>0)direct[m.input]=v});
           const inc=numVal(pickField(data,['increase','weekly increase']));if(inc!=null&&inc>0&&inc<=10)direct.__inc=inc;
+          const week=numVal(pickField(data,['week','current week']));if(week!=null&&week>=1)direct.__week=week;
+          const cycle=numVal(pickField(data,['cycle','current cycle']));if(cycle!=null&&cycle>=1)direct.__cycle=cycle;
           const fileMode=data.pbMode||(data.profile&&data.profile.pbMode)||(data.trainingType==='bodyweight'?'home':data.trainingType==='gym'?'gym':null)||data.mode;if((fileMode==='home'||fileMode==='gym')&&typeof applyMode==='function')applyMode(fileMode);
           if(data.profile&&typeof data.profile==='object')syncImportedMealProfile(data.profile);
           if(typeof data.mealCountry==='string'&&MEAL_COUNTRY_CODES.includes(data.mealCountry))state.mealCountry=data.mealCountry;
@@ -1091,6 +1097,8 @@ function handleFile(file){
         const res=collectExercises(objs);
         const profile=mealProfileFromFields(objs[0]||{});
         if(profile)res.mainUpdates.__profile=profile;
+        const week=numVal(pickField(objs[0],['week','current week']));if(week!=null&&week>=1)res.mainUpdates.__week=week;
+        const cycle=numVal(pickField(objs[0],['cycle','current cycle']));if(cycle!=null&&cycle>=1)res.mainUpdates.__cycle=cycle;
         applyImported(res.mainUpdates,res.exercises,file.name);
       } else if(hasMainHeader){
         const vals={},rawVals={};const dataRow=rows[1]||[];
@@ -1099,6 +1107,8 @@ function handleFile(file){
         if(vals.squat)mu.inSquat=vals.squat; if(vals.bench)mu.inBench=vals.bench; if(vals.deadlift)mu.inDead=vals.deadlift; if(vals.ohp)mu.inOhp=vals.ohp; if(vals.increase)mu.__inc=vals.increase;
         const profile=mealProfileFromFields(rawVals);
         if(profile)mu.__profile=profile;
+        if(vals.week!=null&&vals.week>=1)mu.__week=vals.week;
+        if(vals.cycle!=null&&vals.cycle>=1)mu.__cycle=vals.cycle;
         applyImported(mu,[],file.name);
       } else if(rows.length>1||isNaN(parseFloat(rows[0][0]))){
         /* headerless exercise rows: name,sets,reps,weight,day,muscle */
@@ -2441,6 +2451,7 @@ function finalizeImportedCycle(next,src){
   renderBuiltPlan(lastBuiltPlan,true);
   const ir=$('importResult');
   if(ir)ir.innerHTML+='<br>🔁 <b>'+esc(BT('cycleWord'))+' '+next+' plan generated</b> — '+esc(BT('monthsWord'))+' '+((next-1)*6+1)+'–'+(next*6)+', starting from your Week 23 peak weights. See the Plan Builder above.';
+  saveNow(false);
   toast('🔁 '+BT('cycleWord')+' '+next+' — '+BT('monthsWord')+' '+((next-1)*6+1)+'–'+(next*6));
   const bc=$('builderCard');if(bc)bc.scrollIntoView({behavior:'smooth'});
 }

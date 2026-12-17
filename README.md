@@ -77,6 +77,10 @@ Keep each HTML page beside its matching CSS and JavaScript files.
 
 Completed sets with at least one rep count toward the weekly muscle-volume summary. If you complete fewer reps than prescribed, the next exposure lowers its rep target to reflect your performance; successful sessions gradually increase it. Low-rep sessions do not reduce set counts. Bodyweight baseline tests set conservative starting targets, which continue adapting from workout logs across recurring training cycles.
 
+### Importing and saving progress
+
+Successful imports are saved immediately when browser saving is enabled. Choose “Save my progress” in the consent prompt to keep imported meal-plan details and exercises after a refresh; choosing visit-only storage means imported data is not retained after closing or refreshing. CSV exports include the current week and cycle for restoring progress. Older CSV files without those columns cannot restore a week or cycle; use a JSON backup for workout history.
+
 ### Research-informed training
 
 The home plan uses research-informed exercises and progressive overload based on logged performance. Sources: [Currier et al. (2023)](https://pubmed.ncbi.nlm.nih.gov/37414459/), [Schoenfeld et al. (2017)](https://pubmed.ncbi.nlm.nih.gov/27433992/), and [ACSM progression models](https://pubmed.ncbi.nlm.nih.gov/19204579/).
