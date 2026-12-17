@@ -126,16 +126,16 @@ function cc0ExerciseMedia(file,alt){
 }
 const EXERCISE_MEDIA={
   pushup:{photo:'assets/exercise-media/pushup-photo.jpg',alt:'U.S. Marines performing standard push-ups; reference photo',credit:'U.S. Marine Corps · public domain · standard push-up reference',creditUrl:'https://commons.wikimedia.org/wiki/File:Marines_do_pushups.jpg'},
-  sidePlank:{photo:'assets/exercise-media/side-plank-photo.jpg',alt:'Athlete holding a side plank',credit:'Jaykayfit · CC BY-SA 3.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Side_Plank.jpg'},
+  sidePlank:Object.assign({photo:'assets/exercise-media/side-plank-photo.jpg',alt:'Athlete holding a side plank',credit:'Jaykayfit · CC BY-SA 3.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Side_Plank.jpg'},{youtubeId:'Oe9Tp9SvTCE',videoTitle:'How To Do A Side Plank',youtubeCredit:'YouTube',youtubeCreditUrl:'https://www.youtube.com/watch?v=Oe9Tp9SvTCE'}),
   pikePushup:cc0ExerciseMedia('pike-push-up-cc0.webp','Starting-position illustration for a pike push-up'),
   handstandPushup:cc0ExerciseMedia('handstand-push-up-cc0.webp','Starting-position illustration for a handstand push-up'),
   biceps:cc0ExerciseMedia('biceps-curl-cc0.webp','Dumbbell biceps curl illustration'),
   selfResistedBiceps:{youtubeId:'xvNEdLVDV1w',videoTitle:'Self Resisted Biceps Curls - TUTORIAL',credit:'SM Fitness Dance & Wellness · YouTube',creditUrl:'https://www.youtube.com/watch?v=xvNEdLVDV1w'},
   towelBiceps:{youtubeId:'EvbMFjUWIPw',videoTitle:'Build Bigger Arms With Just a Towel?! Home Workout Hack',credit:'Brain Lab · YouTube',creditUrl:'https://www.youtube.com/watch?v=EvbMFjUWIPw'},
-  reverseSnowAngel:cc0ExerciseMedia('reverse-snow-angels-cc0.webp','Starting-position illustration for reverse snow angels'),
+  reverseSnowAngel:Object.assign(cc0ExerciseMedia('reverse-snow-angels-cc0.webp','Starting-position illustration for reverse snow angels'),{youtubeId:'R4iO4gXC_TY',videoTitle:'Reverse Snow Angel | Exercise Of The Week',youtubeCredit:'YouTube · Advanced Spine & Sports Care Chicago',youtubeCreditUrl:'https://www.youtube.com/watch?v=R4iO4gXC_TY'}),
   proneRaise:cc0ExerciseMedia('prone-y-raise-cc0.webp','Starting-position illustration for a prone Y raise'),
-  hamstringWalkout:cc0ExerciseMedia('hamstring-walkout-cc0.webp','Starting-position illustration for a hamstring walkout'),
-  calves:cc0ExerciseMedia('single-leg-calf-raise-cc0.webp','Starting-position illustration for a single-leg calf raise'),
+  hamstringWalkout:Object.assign(cc0ExerciseMedia('hamstring-walkout-cc0.webp','Starting-position illustration for a hamstring walkout'),{youtubeId:'Lv89iHuzPW4',videoTitle:'Hamstring Walkouts',youtubeCredit:'YouTube',youtubeCreditUrl:'https://www.youtube.com/watch?v=Lv89iHuzPW4'}),
+  calves:Object.assign(cc0ExerciseMedia('single-leg-calf-raise-cc0.webp','Starting-position illustration for a single-leg calf raise'),{youtubeId:'qPd73snQfUs',videoTitle:'Single-Leg Calf Raise (HSS)',youtubeCredit:'YouTube · HSS',youtubeCreditUrl:'https://www.youtube.com/watch?v=qPd73snQfUs'}),
   bodyweightSquat:cc0ExerciseMedia('bodyweight-squat-cc0.webp','Starting-position illustration for a bodyweight squat'),
   splitSquat:cc0ExerciseMedia('bulgarian-split-squat-cc0.webp','Starting-position illustration for a Bulgarian split squat'),
   pistolSquat:cc0ExerciseMedia('pistol-squat-cc0.webp','Pistol squat illustration; use support for the assisted variation'),
@@ -156,7 +156,7 @@ function exerciseMediaFor(guide,name){
   if(!isVariation&&(base.gif||base.photo||base.remote))return base;
   const catalogue=GUIDES.concat(HOME_GUIDES);
   const matchingGuide=catalogue.find(item=>normName(item.name)===normName(base.name||name));
-  if(matchingGuide){
+  if(matchingGuide&&(matchingGuide.gif||matchingGuide.photo||matchingGuide.remote||matchingGuide.youtubeId)){
     const media=Object.assign({},matchingGuide,base);
     media.gif=base.gif||matchingGuide.gif||null;
     media.photo=base.photo||matchingGuide.photo||'';
@@ -193,34 +193,54 @@ function exerciseVideoUrl(guide,name,fallbackQuery){
 function exerciseImageMarkup(guide,name,width,height){
   const media=exerciseMediaFor(guide,name),fallback=exerciseFallbackImage(name);
   const credit=media.credit?(media.creditUrl?`<a class="media-credit" href="${esc(media.creditUrl)}" target="_blank" rel="noopener">${esc(media.credit)}</a>`:`<span class="media-credit">${esc(media.credit)}</span>`):'';
+  const motion=media.gif||media.remote||'';
+  const still=media.photo||'';
+  const youtubeThumbnail=media.youtubeId?'https://i.ytimg.com/vi/'+encodeURIComponent(media.youtubeId)+'/hqdefault.jpg':'';
+  const watchUrl=media.youtubeId?'https://www.youtube.com/watch?v='+encodeURIComponent(media.youtubeId):ytSearch(media.yt,name);
+  const youtubeCredit=media.youtubeCredit||'YouTube';
+  const youtubeCreditUrl=media.youtubeCreditUrl||watchUrl;
+  if(motion||still){
+    const src=motion||still;
+    const alt=media.alt||name+' exercise demonstration';
+    return `<span class="exercise-visual${credit?' has-credit':''}"><img src="${esc(src)}" data-remote="${esc(media.remote||'')}" data-photo="${esc(still)}" data-fallback="${esc(fallback)}" data-youtube-thumbnail="${esc(youtubeThumbnail)}" data-youtube-credit="${esc(youtubeCredit)}" data-youtube-credit-url="${esc(youtubeCreditUrl)}" data-yt-url="${esc(watchUrl)}" data-exercise-name="${esc(name)}" alt="${esc(alt)}" title="${esc(media.credit||name)}" loading="lazy" width="${width}" height="${height}">${credit}</span>`;
+  }
   if(media.youtubeId){
     const title=media.videoTitle||name+' exercise video';
-    const watchUrl='https://www.youtube.com/watch?v='+encodeURIComponent(media.youtubeId);
-    if(location.protocol==='file:'){
-      const thumbnailUrl='https://i.ytimg.com/vi/'+encodeURIComponent(media.youtubeId)+'/hqdefault.jpg';
-      return `<span class="exercise-visual${credit?' has-credit':''}"><a class="exercise-video-link" href="${esc(watchUrl)}" aria-label="${esc('Play '+title+' on YouTube')}" title="${esc(title)}" target="_blank" rel="noopener"><img src="${esc(thumbnailUrl)}" data-fallback="${esc(fallback)}" data-yt-url="${esc(watchUrl)}" alt="" loading="lazy" width="${width}" height="${height}"><span aria-hidden="true">▶</span></a>${credit}</span>`;
-    }
-    const src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(media.youtubeId)+'?rel=0';
-    return `<span class="exercise-visual${credit?' has-credit':''}"><iframe src="${esc(src)}" title="${esc(title)}" loading="lazy" width="${width}" height="${height}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>${credit}</span>`;
+    return `<span class="exercise-visual${credit?' has-credit':''}"><a class="exercise-video-link" href="${esc(watchUrl)}" aria-label="${esc('Play '+title+' on YouTube')}" title="${esc(title)}" target="_blank" rel="noopener"><img src="${esc(youtubeThumbnail)}" data-youtube-thumbnail="${esc(youtubeThumbnail)}" data-fallback="${esc(fallback)}" data-yt-url="${esc(watchUrl)}" alt="" loading="lazy" width="${width}" height="${height}"><span aria-hidden="true">▶</span></a>${credit}</span>`;
   }
-  if(!media.gif&&!media.photo&&!media.remote){
-    const watchUrl=ytSearch(media.yt,name);
-    return `<span class="exercise-visual${credit?' has-credit':''}"><a class="exercise-video-link exercise-video-placeholder" href="${esc(watchUrl)}" aria-label="${esc('Find a video demonstration for '+name)}" title="${esc(name)}" target="_blank" rel="noopener"><img src="${esc(fallback)}" alt="${esc(name+' video demonstration search')}" loading="lazy" width="${width}" height="${height}"><span aria-hidden="true">▶</span></a>${credit}</span>`;
-  }
-  const src=media.gif||media.photo||media.remote||fallback;
-  const alt=media.alt||(media.gif||media.photo||media.remote?name+' exercise demonstration':'Exercise image unavailable; use the form video for '+name);
-  return `<span class="exercise-visual${credit?' has-credit':''}"><img src="${esc(src)}" data-remote="${esc(media.remote||'')}" data-photo="${esc(media.photo||'')}" data-fallback="${esc(fallback)}" data-yt-url="${esc(ytSearch(media.yt,name))}" data-exercise-name="${esc(name)}" alt="${esc(alt)}" title="${esc(media.credit||name)}" loading="lazy" width="${width}" height="${height}">${credit}</span>`;
+  const searchUrl=ytSearch(media.yt,name);
+  return `<span class="exercise-visual${credit?' has-credit':''}"><a class="exercise-video-link exercise-video-placeholder" href="${esc(searchUrl)}" aria-label="${esc('Find a video demonstration for '+name)}" title="${esc(name)}" target="_blank" rel="noopener"><img src="${esc(fallback)}" alt="${esc(name+' video demonstration search')}" loading="lazy" width="${width}" height="${height}"><span aria-hidden="true">▶</span></a>${credit}</span>`;
 }
 function bindExerciseImages(root){
   root.querySelectorAll('img[data-fallback]').forEach(img=>img.addEventListener('error',function onError(){
     if(img.dataset.remote&&!img.dataset.remoteTried){img.dataset.remoteTried='1';img.src=img.dataset.remote;return}
     if(img.dataset.photo&&!img.dataset.photoTried&&img.getAttribute('src')!==img.dataset.photo){img.dataset.photoTried='1';img.src=img.dataset.photo;return}
+    const existingLink=img.closest('a.exercise-video-link');
+    if(existingLink){
+      img.removeEventListener('error',onError);
+      img.src=img.dataset.fallback;
+      img.alt='Video demonstration search for '+(img.dataset.exerciseName||'this exercise');
+      existingLink.classList.add('exercise-video-placeholder');
+      return;
+    }
     img.removeEventListener('error',onError);
+    const youtubeThumbnail=img.dataset.youtubeThumbnail;
+    const useYoutubeThumbnail=!!youtubeThumbnail&&img.getAttribute('src')!==youtubeThumbnail;
+    if(useYoutubeThumbnail){
+      const visual=img.closest('.exercise-visual');
+      const currentCredit=visual&&visual.querySelector('.media-credit');
+      if(visual){
+        const credit=document.createElement('a');
+        credit.className='media-credit';credit.href=img.dataset.youtubeCreditUrl||img.dataset.ytUrl;
+        credit.target='_blank';credit.rel='noopener';credit.textContent=img.dataset.youtubeCredit||'YouTube';
+        if(currentCredit)currentCredit.replaceWith(credit);else visual.append(credit);
+      }
+    }
     const link=document.createElement('a');
-    link.className='exercise-video-link exercise-video-placeholder';
+    link.className='exercise-video-link'+(useYoutubeThumbnail?'':' exercise-video-placeholder');
     link.href=img.dataset.ytUrl||ytSearch('',img.dataset.exerciseName);
     link.target='_blank';link.rel='noopener';link.setAttribute('aria-label','Find a video demonstration for '+(img.dataset.exerciseName||'this exercise'));
-    const fallback=document.createElement('img');fallback.src=img.dataset.fallback;fallback.alt='Video demonstration search for '+(img.dataset.exerciseName||'this exercise');fallback.loading='lazy';
+    const fallback=document.createElement('img');fallback.src=useYoutubeThumbnail?youtubeThumbnail:img.dataset.fallback;fallback.alt='Video demonstration search for '+(img.dataset.exerciseName||'this exercise');fallback.loading='lazy';
     const play=document.createElement('span');play.setAttribute('aria-hidden','true');play.textContent='▶';
     link.append(fallback,play);img.replaceWith(link);
   }));
