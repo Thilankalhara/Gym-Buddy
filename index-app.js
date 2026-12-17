@@ -154,6 +154,16 @@ function exerciseMediaFor(guide,name){
   if(/towel biceps curl/.test(label))return Object.assign({},base,EXERCISE_MEDIA.towelBiceps);
   const isVariation=!!base.gname&&normName(base.name)!==normName(base.gname);
   if(!isVariation&&(base.gif||base.photo||base.remote))return base;
+  const catalogue=GUIDES.concat(HOME_GUIDES);
+  const matchingGuide=catalogue.find(item=>normName(item.name)===normName(base.name||name));
+  if(matchingGuide){
+    const media=Object.assign({},matchingGuide,base);
+    media.gif=base.gif||matchingGuide.gif||null;
+    media.photo=base.photo||matchingGuide.photo||'';
+    media.remote=base.remote||matchingGuide.remote||'';
+    media.alt=base.alt||matchingGuide.alt;
+    return media;
+  }
   if(/side plank/.test(label))return Object.assign({},base,EXERCISE_MEDIA.sidePlank);
   if(/pike push[\s-]?up/.test(label))return Object.assign({},base,EXERCISE_MEDIA.pikePushup);
   if(/handstand push[\s-]?up/.test(label))return Object.assign({},base,EXERCISE_MEDIA.handstandPushup);
@@ -600,7 +610,10 @@ function loadSaved(){
     if(typeof d.mealActivity==='string'&&Object.prototype.hasOwnProperty.call(MEAL_ACTIVITY,d.mealActivity))state.mealActivity=d.mealActivity;
     if(+d.cycle>=1)state.cycle=Math.max(1,Math.round(+d.cycle));
     state.homeExerciseStages=cleanHomeExerciseStages(d.homeExerciseStages);
-    if(d.language&&I18N[d.language])state.lang=d.language; if(d.mode==='home'||d.mode==='gym')state.mode=d.mode; if(d.pbMode==='home'||d.pbMode==='gym')state.pbMode=d.pbMode; else if(d.trainingType==='bodyweight')state.pbMode='home'; else if(d.trainingType==='gym')state.pbMode='gym'; else state.pbMode=state.mode; if(state.pbMode==='home'||state.pbMode==='gym')state.mode=state.pbMode; if(d.profile&&typeof d.profile==='object'&&(d.profile.pbMode==='home'||d.profile.pbMode==='gym')){state.pbMode=d.profile.pbMode;state.mode=d.profile.pbMode} if(d.theme)state.theme=d.theme; return true;}catch(e){return false}
+    if(d.language&&I18N[d.language])state.lang=d.language;
+    const savedMode=[d.mode,d.pbMode,d.trainingType==='bodyweight'?'home':(d.trainingType==='gym'?'gym':null),d.profile&&d.profile.pbMode].find(value=>value==='home'||value==='gym');
+    if(savedMode){state.mode=savedMode;state.pbMode=savedMode}
+    if(d.theme)state.theme=d.theme; return true;}catch(e){return false}
 }
 function syncWeek(){
   state.week=Math.max(1,Math.floor(+$('inWeek').value||state.week||1));
@@ -900,8 +913,10 @@ $('btnSample').addEventListener('click',()=>{
 });
 function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click()}
 function getData(){
+  const mode=state.mode==='home'?'home':'gym';
   const profile=Object.assign({},state.profile||{},mealProfileForExport()||{});
-  return {app:'strong-in-6-months',version:4,squat:state.squat,bench:state.bench,deadlift:state.dead,ohp:state.ohp,increase:state.inc,language:state.lang,week:state.week,phase:state.phase,mode:state.mode,pbMode:state.pbMode||state.mode,trainingType:(state.pbMode||state.mode)==='home'?'bodyweight':'gym',theme:state.theme,cycle:state.cycle||1,programId:state.programId,todayDay:state.todayDay,chooserCat:state.chooserCat,workoutLogs:state.logs,notes:state.notes,checklist:{date:state.checklistDate,marks:state.checklistMarks},homeExerciseStages:state.homeExerciseStages,profile:Object.keys(profile).length?profile:null,mealCountry:state.mealCountry,mealActivity:state.mealActivity||'moderate',customExercises:state.custom,planEnd:{squat:calc(state.squat,23,state.inc),bench:calc(state.bench,23,state.inc),deadlift:calc(state.dead,23,state.inc),ohp:calc(state.ohp,23,state.inc)},exercises:state.custom.map(c=>({name:c.name,day:c.dayLabel||c.day,sets:c.sets,reps:c.reps,weight:c.weight||0,endWeight:c.weight?calc(c.weight,23,state.inc):0,muscle:c.muscle||''})),exported:new Date().toISOString()}
+  if(profile.pbMode)profile.pbMode=mode;
+  return {app:'strong-in-6-months',version:4,squat:state.squat,bench:state.bench,deadlift:state.dead,ohp:state.ohp,increase:state.inc,language:state.lang,week:state.week,phase:state.phase,mode:mode,pbMode:mode,trainingType:mode==='home'?'bodyweight':'gym',theme:state.theme,cycle:state.cycle||1,programId:state.programId,todayDay:state.todayDay,chooserCat:state.chooserCat,workoutLogs:state.logs,notes:state.notes,checklist:{date:state.checklistDate,marks:state.checklistMarks},homeExerciseStages:state.homeExerciseStages,profile:Object.keys(profile).length?profile:null,mealCountry:state.mealCountry,mealActivity:state.mealActivity||'moderate',customExercises:state.custom,planEnd:{squat:calc(state.squat,23,state.inc),bench:calc(state.bench,23,state.inc),deadlift:calc(state.dead,23,state.inc),ohp:calc(state.ohp,23,state.inc)},exercises:state.custom.map(c=>({name:c.name,day:c.dayLabel||c.day,sets:c.sets,reps:c.reps,weight:c.weight||0,endWeight:c.weight?calc(c.weight,23,state.inc):0,muscle:c.muscle||''})),exported:new Date().toISOString()}
 }
 $('btnExportJson').addEventListener('click',()=>download('progressive-overload-plan.json',JSON.stringify(getData(),null,2),'application/json'));
 $('btnExportCsv').addEventListener('click',()=>{
@@ -1039,6 +1054,13 @@ function collectExercises(root){
   }
   return {exercises:out,mainUpdates:mainUpdates};
 }
+function importedModeFromFields(fields){
+  const value=pickField(fields,['mode','pb mode','training type','workout type']);
+  const mode=String(value||'').trim().toLowerCase();
+  if(mode==='home'||mode==='bodyweight'||mode==='body weight')return 'home';
+  if(mode==='gym'||mode==='weights'||mode==='weight training')return 'gym';
+  return null;
+}
 function completedWorkoutDay(log){
   return !!(log&&!log.chooser&&+log.day>=1&&+log.day<=4&&Array.isArray(log.exercises)&&log.exercises.length>0&&log.exercises.every(ex=>ex&&typeof ex==='object'&&Array.isArray(ex.sets)&&ex.sets.length>0&&+ex.doneSets>=ex.sets.length));
 }
@@ -1047,7 +1069,7 @@ function resumablePlanBackup(data){
   const week=Math.floor(+data.week);
   if(!Number.isFinite(week)||week<1)return null;
   const fileMode=data.trainingType==='bodyweight'?'home':(data.trainingType==='gym'?'gym':null);
-  const mode=[data.pbMode,data.profile&&data.profile.pbMode,fileMode,data.mode].find(value=>value==='home'||value==='gym')||null;
+  const mode=[data.mode,data.pbMode,data.profile&&data.profile.pbMode,fileMode].find(value=>value==='home'||value==='gym')||null;
   if(!mode)return null;
   const logs=data.workoutLogs.filter(log=>log&&log.date&&Array.isArray(log.exercises));
   const completedDays=new Set(logs.filter(log=>log.programId===data.programId&&+log.week===week&&log.mode===mode&&completedWorkoutDay(log)).map(log=>+log.day));
@@ -1071,7 +1093,7 @@ function restoreFullBackup(data,sourceLabel){
   if(!resume)throw new Error('invalid full backup progress');
   state.squat=+data.squat;state.bench=+data.bench;state.dead=+data.dead;state.ohp=+data.ohp;state.inc=+data.increase;
   state.week=resume.week;state.cycle=resume.cycle;state.phase=Math.floor((weekInCycle(week)-1)/6);
-  state.mode=data.mode;state.pbMode=data.pbMode==='home'||data.pbMode==='gym'?data.pbMode:data.mode;
+  state.mode=resume.mode;state.pbMode=resume.mode;
   state.theme=data.theme;state.lang=data.language;state.programId=data.programId;
   state.todayDay=resume.todayDay;
   state.chooserCat=typeof data.chooserCat==='string'?data.chooserCat:'chest';
@@ -1163,7 +1185,7 @@ function handleFile(file){
           const inc=numVal(pickField(data,['increase','weekly increase']));if(inc!=null&&inc>0&&inc<=10)direct.__inc=inc;
           const week=numVal(pickField(data,['week','current week']));if(week!=null&&week>=1)direct.__week=week;
           const cycle=numVal(pickField(data,['cycle','current cycle']));if(cycle!=null&&cycle>=1)direct.__cycle=cycle;
-          const fileMode=data.pbMode||(data.profile&&data.profile.pbMode)||(data.trainingType==='bodyweight'?'home':data.trainingType==='gym'?'gym':null)||data.mode;if((fileMode==='home'||fileMode==='gym')&&typeof applyMode==='function')applyMode(fileMode);
+          const fileMode=data.mode||data.pbMode||(data.profile&&data.profile.pbMode)||(data.trainingType==='bodyweight'?'home':data.trainingType==='gym'?'gym':null);if((fileMode==='home'||fileMode==='gym')&&typeof applyMode==='function')applyMode(fileMode);
           if(data.profile&&typeof data.profile==='object')syncImportedMealProfile(data.profile);
           applyImported(Object.assign({},res.mainUpdates,direct),res.exercises,file.name);
           if(resume)finalizeImportedBackup();
@@ -1174,15 +1196,17 @@ function handleFile(file){
       /* CSV / TXT */
       const rows=parseCsvRows(txt).filter(rw=>rw.some(c=>String(c).trim()!==''));
       if(!rows.length)throw new Error('no rows');
-      if(rows[0][0]==='record_type'&&rows[0][1]==='payload'){
-        if(!rows[1]||rows[1][0]!=='gym-buddy-save-v1')throw new Error('invalid full backup csv');
+      if(normName(rows[0][0])==='record type'&&normName(rows[0][1])==='payload'){
+        if(!rows[1]||normName(rows[1][0])!=='gym buddy save v1')throw new Error('invalid full backup csv');
         restoreFullBackup(JSON.parse(rows[1][1]||''),file.name);return;
       }
+      let csvModeRestored=false;
       const header=rows[0].map(h=>normName(h));
       const hasExHeader=header.some(h=>['exercise','name','exercise name','title','movement','lift'].includes(h));
       const hasMainHeader=header.some(h=>['squat','bench','deadlift','ohp','increase'].includes(h));
       if(hasExHeader){
         const objs=rows.slice(1).map(rw=>{const o={};rows[0].forEach((h,i)=>{o[h]=rw[i]});return o});
+        const rowMode=importedModeFromFields(objs[0]||{});if(rowMode){applyMode(rowMode);csvModeRestored=true}
         const res=collectExercises(objs);
         const profile=mealProfileFromFields(objs[0]||{});
         if(profile)res.mainUpdates.__profile=profile;
@@ -1192,6 +1216,7 @@ function handleFile(file){
       } else if(hasMainHeader){
         const vals={},rawVals={};const dataRow=rows[1]||[];
         rows[0].forEach((h,i)=>{rawVals[normName(h)]=dataRow[i];vals[normName(h)]=numVal(dataRow[i])});
+        const rowMode=importedModeFromFields(rawVals);if(rowMode){applyMode(rowMode);csvModeRestored=true}
         const mu={};
         if(vals.squat)mu.inSquat=vals.squat; if(vals.bench)mu.inBench=vals.bench; if(vals.deadlift)mu.inDead=vals.deadlift; if(vals.ohp)mu.inOhp=vals.ohp; if(vals.increase)mu.__inc=vals.increase;
         const profile=mealProfileFromFields(rawVals);
@@ -1209,6 +1234,8 @@ function handleFile(file){
         const vals=rows[0].map(x=>parseFloat(x));
         applyImported({inSquat:vals[0],inBench:vals[1],inDead:vals[2],inOhp:vals[3],__inc:vals[4]||2.5},[],file.name);
       }
+      const result=$('importResult');
+      if(!csvModeRestored&&result&&result.textContent.indexOf('Imported from')>=0)result.innerHTML+='<br>⚠ This older CSV has no Gym/Bodyweight field, so the current mode was kept. Export a new full-save CSV to include the saved mode.';
     }catch(e){$('importResult').textContent='⚠ Could not read that file. Please choose a valid JSON or CSV file.'}
   };
   r.readAsText(file);
@@ -2517,7 +2544,7 @@ function finalizeImportedCycle(next,src){
   state.cycle=next;
   state.programId=createProgramId();
   if(src&&src.profile&&typeof src.profile==='object')syncImportedMealProfile(src.profile);
-  const importedMode=(src&&(src.pbMode||(src.profile&&src.profile.pbMode)||(src.trainingType==='bodyweight'?'home':src.trainingType==='gym'?'gym':null)||src.mode));if((importedMode==='home'||importedMode==='gym')&&typeof applyMode==='function')applyMode(importedMode);
+  const importedMode=(src&&(src.mode||src.pbMode||(src.profile&&src.profile.pbMode)||(src.trainingType==='bodyweight'?'home':src.trainingType==='gym'?'gym':null)));if((importedMode==='home'||importedMode==='gym')&&typeof applyMode==='function')applyMode(importedMode);
   state.week=1;const iw=$('inWeek');if(iw)iw.value=1;
   state.phase=0;const ps=$('phaseSelect');if(ps)ps.value=0;
   const ni=Math.max(1,Math.round((((src&&+src.increase)||state.inc)-0.5)*2)/2);
