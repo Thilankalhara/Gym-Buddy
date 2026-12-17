@@ -2486,6 +2486,7 @@ function finalizeImportedBackup(){
     lastBuiltPlan={profile:p,cycle:state.cycle||1,inc:state.inc,starts:state.mode==='gym'?{squat:state.squat,bench:state.bench,dead:state.dead,ohp:state.ohp}:null,homeTargets:p.targets||null,mode:state.mode,programId:state.programId};
     renderBuiltPlan(lastBuiltPlan,true);
   }
+  renderMealPlan(CONTENT_I18N[state.lang]||CONTENT_I18N.en);
   syncBuilderMode();renderBuilderTexts();renderCycleInfo();
 })();
 
