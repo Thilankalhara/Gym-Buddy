@@ -116,7 +116,8 @@ function renderWeeks(){
 /* ---------- Exercise guides: looping GIF demos (ExerciseDB, stored locally) + YouTube tutorials ---------- */
 function ytSearch(q,name){const query=String(q||'').trim();const missing=!query||/^(undefined|null|unknown)$/i.test(query);return 'https://www.youtube.com/results?search_query='+encodeURIComponent(missing?'how to '+String(name||'exercise').trim()+' proper form':query)}
 function exerciseFallbackImage(name){
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#14213d"/><stop offset="1" stop-color="#263b63"/></linearGradient></defs><rect width="640" height="360" rx="28" fill="url(#bg)"/><circle cx="320" cy="148" r="52" fill="#70e1c1" fill-opacity=".12"/><path d="M306 121v54l44-27z" fill="#70e1c1"/><text x="320" y="244" fill="#fff" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="2" text-anchor="middle">FORM VIDEO</text><text x="320" y="278" fill="#b9c9dd" font-family="Arial,sans-serif" font-size="16" text-anchor="middle">Use the tutorial link for a demonstration</text></svg>';
+  const title=String(name||'Exercise').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#14213d"/><stop offset="1" stop-color="#263b63"/></linearGradient></defs><rect width="640" height="360" rx="28" fill="url(#bg)"/><circle cx="320" cy="120" r="52" fill="#70e1c1" fill-opacity=".12"/><path d="M306 93v54l44-27z" fill="#70e1c1"/><text x="320" y="220" fill="#fff" font-family="Arial,sans-serif" font-size="24" font-weight="700" text-anchor="middle">'+title+'</text><text x="320" y="266" fill="#b9c9dd" font-family="Arial,sans-serif" font-size="16" text-anchor="middle">Tap to find a video demonstration</text></svg>';
   return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 }
 const CC0_EXERCISE_SOURCE='https://github.com/MarvinNazari/exercise-images';
@@ -187,22 +188,31 @@ function exerciseImageMarkup(guide,name,width,height){
     const watchUrl='https://www.youtube.com/watch?v='+encodeURIComponent(media.youtubeId);
     if(location.protocol==='file:'){
       const thumbnailUrl='https://i.ytimg.com/vi/'+encodeURIComponent(media.youtubeId)+'/hqdefault.jpg';
-      return `<span class="exercise-visual${credit?' has-credit':''}"><a class="exercise-video-link" href="${esc(watchUrl)}" aria-label="${esc('Play '+title+' on YouTube')}" title="${esc(title)}" target="_blank" rel="noopener"><img src="${esc(thumbnailUrl)}" alt="" loading="lazy" width="${width}" height="${height}"><span aria-hidden="true">▶</span></a>${credit}</span>`;
+      return `<span class="exercise-visual${credit?' has-credit':''}"><a class="exercise-video-link" href="${esc(watchUrl)}" aria-label="${esc('Play '+title+' on YouTube')}" title="${esc(title)}" target="_blank" rel="noopener"><img src="${esc(thumbnailUrl)}" data-fallback="${esc(fallback)}" data-yt-url="${esc(watchUrl)}" alt="" loading="lazy" width="${width}" height="${height}"><span aria-hidden="true">▶</span></a>${credit}</span>`;
     }
     const src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(media.youtubeId)+'?rel=0';
     return `<span class="exercise-visual${credit?' has-credit':''}"><iframe src="${esc(src)}" title="${esc(title)}" loading="lazy" width="${width}" height="${height}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>${credit}</span>`;
   }
+  if(!media.gif&&!media.photo&&!media.remote){
+    const watchUrl=ytSearch(media.yt,name);
+    return `<span class="exercise-visual${credit?' has-credit':''}"><a class="exercise-video-link exercise-video-placeholder" href="${esc(watchUrl)}" aria-label="${esc('Find a video demonstration for '+name)}" title="${esc(name)}" target="_blank" rel="noopener"><img src="${esc(fallback)}" alt="${esc(name+' video demonstration search')}" loading="lazy" width="${width}" height="${height}"><span aria-hidden="true">▶</span></a>${credit}</span>`;
+  }
   const src=media.gif||media.photo||media.remote||fallback;
   const alt=media.alt||(media.gif||media.photo||media.remote?name+' exercise demonstration':'Exercise image unavailable; use the form video for '+name);
-  return `<span class="exercise-visual${credit?' has-credit':''}"><img src="${esc(src)}" data-remote="${esc(media.remote||'')}" data-photo="${esc(media.photo||'')}" data-fallback="${esc(fallback)}" alt="${esc(alt)}" title="${esc(media.credit||name)}" loading="lazy" width="${width}" height="${height}">${credit}</span>`;
+  return `<span class="exercise-visual${credit?' has-credit':''}"><img src="${esc(src)}" data-remote="${esc(media.remote||'')}" data-photo="${esc(media.photo||'')}" data-fallback="${esc(fallback)}" data-yt-url="${esc(ytSearch(media.yt,name))}" data-exercise-name="${esc(name)}" alt="${esc(alt)}" title="${esc(media.credit||name)}" loading="lazy" width="${width}" height="${height}">${credit}</span>`;
 }
 function bindExerciseImages(root){
   root.querySelectorAll('img[data-fallback]').forEach(img=>img.addEventListener('error',function onError(){
     if(img.dataset.remote&&!img.dataset.remoteTried){img.dataset.remoteTried='1';img.src=img.dataset.remote;return}
     if(img.dataset.photo&&!img.dataset.photoTried&&img.getAttribute('src')!==img.dataset.photo){img.dataset.photoTried='1';img.src=img.dataset.photo;return}
     img.removeEventListener('error',onError);
-    img.alt='Exercise image unavailable; use the form video link below';
-    if(img.src!==img.dataset.fallback)img.src=img.dataset.fallback;
+    const link=document.createElement('a');
+    link.className='exercise-video-link exercise-video-placeholder';
+    link.href=img.dataset.ytUrl||ytSearch('',img.dataset.exerciseName);
+    link.target='_blank';link.rel='noopener';link.setAttribute('aria-label','Find a video demonstration for '+(img.dataset.exerciseName||'this exercise'));
+    const fallback=document.createElement('img');fallback.src=img.dataset.fallback;fallback.alt='Video demonstration search for '+(img.dataset.exerciseName||'this exercise');fallback.loading='lazy';
+    const play=document.createElement('span');play.setAttribute('aria-hidden','true');play.textContent='▶';
+    link.append(fallback,play);img.replaceWith(link);
   }));
 }
 const GUIDES=[
@@ -227,6 +237,15 @@ const GUIDES=[
  {name:"Crunches",day:4,main:false,muscle:"Abs · Core",gif:"assets/exercise-media/exercise-demo-329759edcb03.gif",remote:"",yt:"how to crunches proper form abs",cues:["Fingertips by your ears — don't pull your neck","Curl ribs towards pelvis, exhale at the top","Lower slowly, keep the tension on your abs"]}
 ];
 let guideFilter='all';
+let historyWeekFilter='all';
+const HISTORY_FILTER_TEXT={
+  en:['Filter by week','All weeks','No workouts saved for this week.'],
+  si:['සතිය අනුව පෙරන්න','සියලු සති','මෙම සතිය සඳහා workouts සුරකින ලද නැත.'],
+  fr:['Filtrer par semaine','Toutes les semaines','Aucune séance enregistrée pour cette semaine.'],
+  ta:['வாரத்தின்படி வடிகட்டு','அனைத்து வாரங்கள்','இந்த வாரத்திற்கு workout எதுவும் சேமிக்கப்படவில்லை.'],
+  ar:['تصفية حسب الأسبوع','كل الأسابيع','لا توجد تمارين محفوظة لهذا الأسبوع.'],
+  es:['Filtrar por semana','Todas las semanas','No hay entrenamientos guardados para esta semana.']
+};
 /* ================= HOME (BODYWEIGHT) MODE + SETTINGS ================= */
 const HOME_SPLIT=[
  {day:"Day 1 — Full Body A",items:["Push-Up 3×8-12","Bodyweight Squat 3×10-15","Table Row 3×8-12","Glute Bridge 3×10-15","Plank 2×30-45 sec","Single-Leg Calf Raise 2×12-20 / leg"]},
@@ -846,6 +865,7 @@ window.addEventListener('focus',refreshChecklistDate);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshChecklistDate()});
 setInterval(refreshChecklistDate,60000);
 const HTML_KEYS=['homeRuleNote','moneyRule','painNote'];
+FULL_I18N.en.setFilesDesc="Export CSV or JSON as a full save. Import it later to restore your plan, workout history, notes and settings; older exercise/weight CSVs still work.";
 function applyLang(lang){state.lang=lang;document.documentElement.lang=lang;document.documentElement.dir=(lang==='ar'?'rtl':'ltr');const d=Object.assign({},I18N[lang]||I18N.en,GUIDE_I18N[lang]||GUIDE_I18N.en,FULL_I18N[lang]||FULL_I18N.en);document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(d[k]){if(HTML_KEYS.includes(k))el.innerHTML=d[k];else el.textContent=d[k]}});document.querySelectorAll('[data-i18n-ph]').forEach(el=>{const k=el.getAttribute('data-i18n-ph');if(d[k])el.setAttribute('placeholder',d[k])});const bd=BASE_I18N[lang]||BASE_I18N.en;document.querySelectorAll('[data-base-i18n]').forEach(el=>{const k=el.getAttribute('data-base-i18n');if(bd[k]) el.textContent=bd[k]});const cd=CUSTOM_I18N[lang]||CUSTOM_I18N.en;document.querySelectorAll('[data-custom-i18n]').forEach(el=>{const k=el.getAttribute('data-custom-i18n');if(cd[k]) el.textContent=cd[k]});document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));try{if(typeof applySettingsLang==='function')applySettingsLang(lang)}catch(e){} renderContent();if(typeof renderPhases==='function'){renderPhases();renderWeeks();renderSplit();renderGuides()}if(typeof renderTodayTexts==='function')renderTodayTexts();if(typeof renderToday==='function')renderToday();if(typeof renderLogHistory==='function')renderLogHistory();if(typeof renderNotesTexts==='function')renderNotesTexts();if(typeof renderNotes==='function')renderNotes();try{if(typeof renderChooserTexts==='function')renderChooserTexts();if(typeof renderChooser==='function')renderChooser()}catch(e){} try{if(typeof renderBuilderTexts==='function')renderBuilderTexts();if(typeof renderCycleInfo==='function')renderCycleInfo();if(typeof syncBuilderMode==='function')syncBuilderMode()}catch(e){} if(typeof syncWeek==='function')syncWeek();try{if(window.__heroSliderSetLang)window.__heroSliderSetLang()}catch(e){} try{if(window.__lastExList&&typeof showEx==='function')showEx(window.__lastExList)}catch(e){} scheduleSave()}
 document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.lang)));
 ['inSquat','inBench','inDead','inOhp','inInc'].forEach(id=>$(id).addEventListener('input',syncFromInputs));
@@ -863,20 +883,15 @@ $('btnSample').addEventListener('click',()=>{
   syncFromInputs();toast('Sample data loaded: 110 / 85 / 140 / 55 kg');
 });
 function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click()}
-function getData(){return {app:'strong-in-6-months',version:3,squat:state.squat,bench:state.bench,deadlift:state.dead,ohp:state.ohp,increase:state.inc,language:state.lang,week:state.week,phase:state.phase,mode:state.mode,pbMode:state.pbMode||state.mode,trainingType:(state.pbMode||state.mode)==='home'?'bodyweight':'gym',theme:state.theme,cycle:state.cycle||1,programId:state.programId,todayDay:state.todayDay,workoutLogs:state.logs,homeExerciseStages:state.homeExerciseStages,profile:state.profile||null,mealCountry:state.mealCountry,mealActivity:state.mealActivity,planEnd:{squat:calc(state.squat,23,state.inc),bench:calc(state.bench,23,state.inc),deadlift:calc(state.dead,23,state.inc),ohp:calc(state.ohp,23,state.inc)},exercises:state.custom.map(c=>({name:c.name,day:c.dayLabel||c.day,sets:c.sets,reps:c.reps,weight:c.weight||0,endWeight:c.weight?calc(c.weight,23,state.inc):0,muscle:c.muscle||''})),exported:new Date().toISOString()}}
+function getData(){
+  const profile=Object.assign({},state.profile||{},mealProfileForExport()||{});
+  return {app:'strong-in-6-months',version:4,squat:state.squat,bench:state.bench,deadlift:state.dead,ohp:state.ohp,increase:state.inc,language:state.lang,week:state.week,phase:state.phase,mode:state.mode,pbMode:state.pbMode||state.mode,trainingType:(state.pbMode||state.mode)==='home'?'bodyweight':'gym',theme:state.theme,cycle:state.cycle||1,programId:state.programId,todayDay:state.todayDay,chooserCat:state.chooserCat,workoutLogs:state.logs,notes:state.notes,checklist:{date:state.checklistDate,marks:state.checklistMarks},homeExerciseStages:state.homeExerciseStages,profile:Object.keys(profile).length?profile:null,mealCountry:state.mealCountry,mealActivity:state.mealActivity||'moderate',customExercises:state.custom,planEnd:{squat:calc(state.squat,23,state.inc),bench:calc(state.bench,23,state.inc),deadlift:calc(state.dead,23,state.inc),ohp:calc(state.ohp,23,state.inc)},exercises:state.custom.map(c=>({name:c.name,day:c.dayLabel||c.day,sets:c.sets,reps:c.reps,weight:c.weight||0,endWeight:c.weight?calc(c.weight,23,state.inc):0,muscle:c.muscle||''})),exported:new Date().toISOString()}
+}
 $('btnExportJson').addEventListener('click',()=>download('progressive-overload-plan.json',JSON.stringify(getData(),null,2),'application/json'));
 $('btnExportCsv').addEventListener('click',()=>{
-  const profile=mealProfileForExport()||{};
-  const profileHead=',age,height_cm,weight_kg,sex,goal,week,cycle';
-  const profileRow=[profile.age,profile.heightCm,profile.weightKg,profile.sex,profile.goal,state.week,state.cycle].map(csvCell).join(',');
-  if(state.custom&&state.custom.length){
-    const head='exercise,day,sets,reps,weight,muscle'+profileHead+'\n';
-    const rows=state.custom.map(c=>[csvCell(c.name),csvCell(c.dayLabel||c.day),c.sets,csvCell(c.reps),c.weight||'',csvCell(c.muscle||''),profileRow].join(',')).join('\n');
-    download('progressive-overload-exercises.csv',head+rows+'\n','text/csv');
-    toast('Exported your exercises and profile as CSV — it re-imports cleanly');
-  } else {
-    download('progressive-overload-plan.csv','squat,bench,deadlift,ohp,increase'+profileHead+'\n'+[state.squat,state.bench,state.dead,state.ohp,state.inc].concat(profileRow.split(',')).join(','),'text/csv');
-  }
+  const content='record_type,payload\n'+'gym-buddy-save-v1,'+csvCell(JSON.stringify(getData()))+'\n';
+  download('gym-buddy-save.csv',content,'text/csv');
+  toast('Full save exported — workouts, history, notes and settings included');
 });
 $('btnTemplate').addEventListener('click',()=>download('template.json',JSON.stringify({squat:60,bench:40,deadlift:80,ohp:25,increase:2.5},null,2),'application/json'));
 const SAMPLE_EXERCISES=[
@@ -1019,6 +1034,51 @@ function resumablePlanBackup(data){
   const nextDay=[1,2,3,4].find(day=>!completedDays.has(day))||(+data.todayDay>=1&&+data.todayDay<=4?Math.round(+data.todayDay):1);
   return {week:week,cycle:Math.max(1,Math.floor(+data.cycle)||Math.floor((week-1)/24)+1),programId:data.programId,mode:mode,todayDay:nextDay,logs:logs,homeExerciseStages:cleanHomeExerciseStages(data.homeExerciseStages)};
 }
+function restoreFullBackup(data,sourceLabel){
+  if(!data)throw new Error('invalid full backup');
+  const week=Math.floor(+data.week),cycle=Math.floor(+data.cycle);
+  const numericKeys=['squat','bench','deadlift','ohp','increase'];
+  const validNumbers=numericKeys.every(key=>Number.isFinite(+data[key])&&+data[key]>0);
+  if(data.app!=='strong-in-6-months'||+data.version<4||!validNumbers||+data.increase>10||week<1||cycle<1||
+    !['gym','home'].includes(data.mode)||!I18N[data.language]||!['system','light','dark'].includes(data.theme)||
+    typeof data.programId!=='string'||!data.programId||!Array.isArray(data.workoutLogs)||
+    !Array.isArray(data.customExercises)||!Array.isArray(data.notes)||
+    !data.checklist||!Array.isArray(data.checklist.marks)||
+    (data.checklist.date!==''&&!/^\d{4}-\d{2}-\d{2}$/.test(data.checklist.date)))throw new Error('invalid full backup');
+  const countries=typeof COUNTRY_CODES!=='undefined'?COUNTRY_CODES:MEAL_COUNTRY_CODES;
+  if(typeof data.mealCountry!=='string'||!countries.includes(data.mealCountry))throw new Error('invalid meal country');
+  const resume=resumablePlanBackup(data);
+  if(!resume)throw new Error('invalid full backup progress');
+  state.squat=+data.squat;state.bench=+data.bench;state.dead=+data.deadlift;state.ohp=+data.ohp;state.inc=+data.increase;
+  state.week=resume.week;state.cycle=resume.cycle;state.phase=Math.floor((weekInCycle(week)-1)/6);
+  state.mode=data.mode;state.pbMode=data.pbMode==='home'||data.pbMode==='gym'?data.pbMode:data.mode;
+  state.theme=data.theme;state.lang=data.language;state.programId=data.programId;
+  state.todayDay=resume.todayDay;
+  state.chooserCat=typeof data.chooserCat==='string'?data.chooserCat:'chest';
+  state.custom=data.customExercises.filter(item=>item&&item.name).map(sanitizeCustom);
+  state.logs=resume.logs;
+  state.notes=data.notes.filter(note=>note&&note.text).map(note=>({id:String(note.id||('n'+Math.random().toString(36).slice(2,9))),title:String(note.title||''),text:String(note.text),tag:({'general':'general','workout':'workout','form':'form','food':'food','food & protein':'food','recovery':'recovery','goal':'goal'}[String(note.tag||'general').toLowerCase()]||'general'),pinned:!!note.pinned,createdAt:+note.createdAt||Date.now(),updatedAt:+note.updatedAt||+note.createdAt||Date.now()}));
+  state.noteEditing=null;
+  state.profile=data.profile&&typeof data.profile==='object'?data.profile:null;
+  state.mealCountry=data.mealCountry;
+  if(typeof MEAL_ACTIVITY!=='undefined'&&Object.prototype.hasOwnProperty.call(MEAL_ACTIVITY,data.mealActivity))state.mealActivity=data.mealActivity;
+  state.homeExerciseStages=resume.homeExerciseStages;
+  state.checklistDate=data.checklist.date;state.checklistMarks=data.checklist.marks.map(Boolean);
+  $('inSquat').value=state.squat;$('inBench').value=state.bench;$('inDead').value=state.dead;$('inOhp').value=state.ohp;$('inInc').value=state.inc;$('inWeek').value=state.week;
+  const profile=state.profile;
+  if(profile)syncImportedMealProfile(profile);
+  else ['pbAge','pbHeight','pbWeight','pbSex','pbExp','pbGoal','pbPush','pbSquatTest','pbPlank'].forEach(id=>{const el=$(id);if(el)el.value=''});
+  const exp=$('pbExp');if(exp&&profile&&profile.exp)exp.value=profile.exp;
+  if(profile&&profile.tests){[['pbPush','push'],['pbSquatTest','squat'],['pbPlank','plank']].forEach(([id,key])=>{const el=$(id);if(el)el.value=profile.tests[key]||''})}
+  const country=$('mealCountry');if(country)country.value=state.mealCountry;
+  const activity=$('mealActivity');if(activity&&state.mealActivity)activity.value=state.mealActivity;
+  todaySession=null;applyMode(state.mode);applyTheme(state.theme);applyLang(state.lang);if(typeof resetNoteForm==='function')resetNoteForm();syncFromInputs();
+  renderCustom();renderSplit();renderGuides();renderLogHistory();renderNotes();renderChooser();renderCycleInfo();buildTodaySession();renderToday();renderWeeklyMuscleVolume();
+  saveNow(false);saveChecklistState();
+  $('importResult').innerHTML='✓ Full save restored from '+esc(sourceLabel)+' — Cycle '+state.cycle+', Week '+state.week+'; workout history and saved details loaded.';
+  toast('Full save loaded — continue from Cycle '+state.cycle+', Week '+state.week);
+  return true;
+}
 function applyImported(mainUpdates,rawExercises,sourceLabel){
   let mainCount=0,newCount=0,updatedCount=0,knownCount=0,skipped=0,progressRestored=false;
   const addedNames=[];
@@ -1062,6 +1122,7 @@ function handleFile(file){
         let data=JSON.parse(trimmed);
         if(Array.isArray(data)){const res=collectExercises(data);applyImported(res.mainUpdates,res.exercises,file.name)}
         else{
+          if(data&&data.app==='strong-in-6-months'&&+data.version>=4){restoreFullBackup(data,file.name);return}
           const resume=resumablePlanBackup(data);
           /* Legacy plan backups carry cycle + planEnd (Week 23 peaks) and start
              the next cycle. Newer backups restore their workout history above. */
@@ -1089,6 +1150,10 @@ function handleFile(file){
       /* CSV / TXT */
       const rows=parseCsvRows(txt).filter(rw=>rw.some(c=>String(c).trim()!==''));
       if(!rows.length)throw new Error('no rows');
+      if(rows[0][0]==='record_type'&&rows[0][1]==='payload'){
+        if(!rows[1]||rows[1][0]!=='gym-buddy-save-v1')throw new Error('invalid full backup csv');
+        restoreFullBackup(JSON.parse(rows[1][1]||''),file.name);return;
+      }
       const header=rows[0].map(h=>normName(h));
       const hasExHeader=header.some(h=>['exercise','name','exercise name','title','movement','lift'].includes(h));
       const hasMainHeader=header.some(h=>['squat','bench','deadlift','ohp','increase'].includes(h));
@@ -1723,8 +1788,20 @@ function saveTodayLog(){
 function renderLogHistory(){
   const box=$('logHistory');if(!box)return;
   const logs=(state.logs||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+  const filter=$('historyWeekFilter'),filterText=HISTORY_FILTER_TEXT[state.lang]||HISTORY_FILTER_TEXT.en;
+  const weeks=Array.from(new Set(logs.map(log=>Math.max(1,Math.floor(+log.week)||state.week||1)))).sort((a,b)=>b-a);
+  if(filter){
+    if(historyWeekFilter!=='all'&&!weeks.some(week=>String(week)===historyWeekFilter))historyWeekFilter='all';
+    const options='<option value="all">'+esc(filterText[1])+'</option>'+weeks.map(week=>'<option value="'+week+'">Cycle '+(Math.floor((week-1)/24)+1)+' · '+esc(TT('week'))+' '+weekInCycle(week)+'</option>').join('');
+    if(filter.innerHTML!==options)filter.innerHTML=options;
+    filter.value=historyWeekFilter;
+    const label=filter.closest('.history-week-filter');
+    if(label){const text=label.querySelector('[data-history-filter-label]');if(text)text.textContent=filterText[0];filter.setAttribute('aria-label',filterText[0])}
+  }
   if(!logs.length){box.innerHTML='<p class="inline-style-33">'+esc(TT('historyEmpty'))+'</p>';return}
-  box.innerHTML=logs.map(l=>{
+  const visibleLogs=historyWeekFilter==='all'?logs:logs.filter(log=>String(Math.max(1,Math.floor(+log.week)||state.week||1))===historyWeekFilter);
+  if(!visibleLogs.length){box.innerHTML='<p class="inline-style-33">'+esc(filterText[2])+'</p>';return}
+  box.innerHTML=visibleLogs.map(l=>{
     let dObj=null;try{const p=String(l.date).split('-');dObj=new Date(+p[0],(+p[1]||1)-1,+p[2]||1)}catch(e){}
     const title=(l.mode==='home'?((typeof dayTitle==='function')?null:null):null);
     const dayName=l.chooserLabel?l.chooserLabel:(()=>{try{const m=DAY_TITLES[l.mode==='home'?'home':'gym'];return (m[state.lang]||m.en)[l.day-1]}catch(e){return 'Day '+l.day}})();
@@ -1738,6 +1815,7 @@ function initToday(){
   state.todayDay=suggestTodayDay();
   buildTodaySession();renderToday();renderLogHistory();renderTodayTexts();
   const tabs=$('todayDayTabs');if(tabs)tabs.addEventListener('click',e=>{const b=e.target.closest('[data-today-day]');if(!b)return;state.todayDay=+b.dataset.todayDay;buildTodaySession();renderToday();scheduleSave();const m=$('todaySaveMsg');if(m)m.textContent=''});
+  const historyFilter=$('historyWeekFilter');if(historyFilter)historyFilter.addEventListener('change',()=>{historyWeekFilter=historyFilter.value;renderLogHistory()});
   const list=$('todayList');if(list)list.addEventListener('click',e=>{
     const b=e.target.closest('[data-today-act]');if(!b||!todaySession)return;
     const ei=+b.dataset.ex,si=+b.dataset.set,act=b.dataset.todayAct;const ex=todaySession.entries[ei];if(!ex)return;

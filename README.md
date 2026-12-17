@@ -24,7 +24,7 @@ Gym Buddy is a responsive static web app: no account, framework, build step, or 
 - Workout chooser, exercise guides, animations, and video links.
 - Licensed exercise reference media with in-app source links; exercise GIFs load from separate local assets to keep JavaScript bundles light. See [image credits](./EXERCISE-IMAGE-CREDITS.md).
 - Workout history, notes, custom exercises, and JSON import/export.
-- CSV plan exports include saved profile details when available, so imports can restore calorie and protein estimates.
+- New CSV and JSON backups restore the complete saved plan, including workout history, cycle/week, exercises, profile, notes, settings, and checklist.
 - Country-based budget meal ideas and personalized adult calorie/protein estimates; no live local prices.
 - English, Sinhala, French, Tamil, Arabic (RTL), and Spanish.
 - Responsive interface with a green theme and keyboard focus styles.
@@ -79,7 +79,7 @@ Completed sets with at least one rep count toward the weekly muscle-volume summa
 
 ### Importing and saving progress
 
-Successful imports are saved immediately when browser saving is enabled. Choose “Save my progress” in the consent prompt to keep imported meal-plan details and exercises after a refresh; choosing visit-only storage means imported data is not retained after closing or refreshing. CSV exports include the current week and cycle for restoring progress. Older CSV files without those columns cannot restore a week or cycle; use a JSON backup for workout history.
+Successful imports are saved immediately when browser saving is enabled. Choose “Save my progress” in the consent prompt to keep the restored save after a refresh; choosing visit-only storage means imported data is not retained after closing or refreshing. New CSV exports are complete save files that restore workout history and resume the saved week/cycle. Older exercise/weight CSV files remain supported, but do not contain complete workout history.
 
 ### Research-informed training
 
