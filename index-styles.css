@@ -914,11 +914,12 @@ input[type=number]:hover,input[type=text]:hover,select:hover{border-color:var(--
   .kcal-card .big{font-size:28px}
 
   /* Horizontal swipe carousels: eliminates endless vertical scrolling */
-  #splitGrid,#mealDays,#guideGrid,#chooserGrid{
+  #todayList,#splitGrid,#mealDays,#guideGrid,#chooserGrid{
     display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;
     gap:10px;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   }
-  #splitGrid::-webkit-scrollbar,#mealDays::-webkit-scrollbar,#guideGrid::-webkit-scrollbar,#chooserGrid::-webkit-scrollbar{display:none}
+  #todayList::-webkit-scrollbar,#splitGrid::-webkit-scrollbar,#mealDays::-webkit-scrollbar,#guideGrid::-webkit-scrollbar,#chooserGrid::-webkit-scrollbar{display:none}
+  #todayList>*{flex:0 0 88%;scroll-snap-align:start;min-width:0;margin-bottom:0}
   #splitGrid>*,.guide-grid>*,#mealDays>*{
     flex:0 0 82%;scroll-snap-align:start;min-width:0;
   }
