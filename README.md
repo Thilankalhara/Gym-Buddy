@@ -14,20 +14,15 @@ Gym Buddy is a responsive static web app: no account, framework, build step, or 
 
 ## Features
 
-- Four-day full-body gym and bodyweight plans.
-- Plan Builder targets based on age, body measurements, experience, goal, gym baselines, or bodyweight tests.
-- Progressive overload driven by saved sets, reps, and weights.
-- Rep-driven progression that adjusts targets from logged reps without reducing sets for underperformance.
-- Bodyweight starting targets based on push-up, squat, and plank baseline tests.
-- Automatic next-week targets after all four workout days are saved with every set marked done.
-- Deload weeks and recurring training cycles.
-- Workout chooser, exercise guides, animations, and video links.
-- Licensed exercise reference media with in-app source links; exercise GIFs load from separate local assets to keep JavaScript bundles light. See [image credits](./EXERCISE-IMAGE-CREDITS.md).
-- Workout history, notes, custom exercises, and JSON import/export.
-- New CSV and JSON backups restore the complete saved plan, including workout history, cycle/week, exercises, profile, notes, settings, and checklist.
-- Country-based budget meal ideas and personalized adult calorie/protein estimates; no live local prices.
-- English, Sinhala, French, Tamil, Arabic (RTL), and Spanish.
-- Responsive interface with a green theme and keyboard focus styles.
+- Four-day full-body **Gym** and **Home (Bodyweight)** plans covering Chest, Back, Shoulders, Biceps, Triceps, Forearms, Quads, Hamstrings, Glutes, Calves, and Core/Abs.
+- **Personalized Plan Builder:** Age, height, body weight, sex, training experience (`new` / `some` / `regular` / `advanced`), goal (`muscle` / `strength` / `lose` / `fit`), gym 1RM baselines, and bodyweight tests tune starting variations, set volume (up to 4–5 sets), rep ranges, rest intervals, progression rate, and deload cadence (every 3–5 weeks).
+- **Day-by-day progressive overload:** Hitting the top of your rep range on all sets advances Home variations/tempo or Gym working weights immediately on the next session; incomplete workouts and unstarted days automatically carry over without skipping or resetting.
+- **Full bodyweight progression ladders:** True beginner regressions (Wall/Incline/Knee Push-Up, Chair Box Squat, Bent-Knee Table Row, Knee Plank) through advanced variations (Decline/Diamond/Archer/One-Arm Push-Ups, Bulgarian Split/Pistol/Shrimp Squats, Nordic Hamstring Curls, Pull-Ups, Doorframe/Towel Curls, Hollow Body) plus optional `+ kg` backpack/band loading.
+- **Minimalist tabbed interface:** Clean Today's Workout tracker, segmented Gym/Home switch, and single-row tabbed hub (Workout Chooser, 4 Phases, Overload Lab, Exercise Guides, Import/Export & Custom Exercises, Tips & Checklist).
+- **100% local exercise media:** Every built-in exercise and progression variation maps to local GIF/WebP/photo form demos plus YouTube tutorials.
+- **Complete backups & legacy imports:** Export/import full JSON or CSV saves, plus legacy workout-log CSVs (`sample-import.csv`) and `oneRM` JSONs (`sample-import.json`).
+- **Country-based Meal Plan:** Adult calorie (Mifflin–St Jeor) and goal/age-adjusted protein estimates (`1.6–2.0 g/kg`) with regional budget food ideas.
+- **Multilingual & theme-aware:** English, Sinhala, French, Tamil, Arabic (RTL), and Spanish, with Dark/Light/System themes.
 
 ## Screenshots
 
@@ -70,10 +65,10 @@ Keep each HTML page beside its matching CSS and JavaScript files.
 
 ## How progression works
 
-1. Select the training mode and build a plan.
-2. Record the reps you completed in each set and mark each set complete before saving the training day.
-3. After all four days in the week are saved as complete, saving the fourth day advances the plan and recalculates targets from the logged performance.
-4. Every fourth week is a deload. Training continues through recurring cycles.
+1. Select **Gym** or **Home** mode and enter your details in the **Plan Builder** (age, height, weight, experience, goal, and baseline tests).
+2. Log the reps completed in each set and mark each set done (or optionally tap `+ kg` in Home mode to track added backpack/band weight).
+3. **Session-to-session overload:** Completing all sets at the top of your rep range promotes that exercise's bodyweight variation/tempo (or increases working weight) right away for your next session. If you don't finish or miss a day, your current day and any checked sets carry over automatically.
+4. Saving all four days (`1/4` → `4/4`) advances to the next week and continues seamlessly across 24-week cycles, with age-adjusted deload weeks.
 
 Completed sets with at least one rep count toward the weekly muscle-volume summary. If you complete fewer reps than prescribed, the next exposure lowers its rep target to reflect your performance; successful sessions gradually increase it. Low-rep sessions do not reduce set counts. Bodyweight baseline tests set conservative starting targets, which continue adapting from workout logs across recurring training cycles.
 
