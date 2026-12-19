@@ -20,7 +20,7 @@ Gym Buddy is a responsive static web app: no account, framework, build step, or 
 - **Full bodyweight progression ladders:** True beginner regressions (Wall/Incline/Knee Push-Up, Chair Box Squat, Bent-Knee Table Row, Knee Plank) through advanced variations (Decline/Diamond/Archer/One-Arm Push-Ups, Bulgarian Split/Pistol/Shrimp Squats, Nordic Hamstring Curls, Pull-Ups, Doorframe/Towel Curls, Hollow Body) plus optional `+ kg` backpack/band loading.
 - **Minimalist tabbed interface:** Clean Today's Workout tracker, segmented Gym/Home switch, and single-row tabbed hub (Workout Chooser, 4 Phases, Overload Lab, Exercise Guides, Import/Export & Custom Exercises, Tips & Checklist).
 - **100% local exercise media:** Every built-in exercise and progression variation maps to local GIF/WebP/photo form demos plus YouTube tutorials.
-- **Complete backups & legacy imports:** Export/import full JSON or CSV saves, plus legacy workout-log CSVs (`sample-import.csv`) and `oneRM` JSONs (`sample-import.json`).
+- **Complete backups & legacy imports:** Export/import full JSON or CSV saves, plus legacy workout-log CSVs (`examples/sample-import.csv`) and `oneRM` JSONs (`examples/sample-import.json`).
 - **Country-based Meal Plan:** Adult calorie (Mifflin–St Jeor) and goal/age-adjusted protein estimates (`1.6–2.0 g/kg`) with regional budget food ideas.
 - **Multilingual & theme-aware:** English, Sinhala, French, Tamil, Arabic (RTL), and Spanish, with Dark/Light/System themes.
 
@@ -52,16 +52,15 @@ py -m http.server 8000
 
 Then visit <http://localhost:8000>. Python is only needed for the local server; the app itself has no package installation step.
 
-### Entry points
+### Project Structure
 
-- `index.html` — primary app page.
-- `6-month-progressive-overload-plan.html` — standalone/exported app page.
-- `index-app.js` and `index-styles.css` — logic and styling for `index.html`.
-- `planner.js` and `styles.css` — logic and styling for the standalone page.
-- `app.js`, `config.js`, `plan-data.js`, `storage.js`, `translations.js` — supporting project modules.
-- `sample-import.csv` and `sample-import.json` — example import files.
-
-Keep each HTML page beside its matching CSS and JavaScript files.
+- `index.html` — primary app entry point (served at root).
+- `src/css/` — stylesheets (`index-styles.css`, `styles.css`).
+- `src/js/` — application logic (`index-app.js`, `planner.js`, and supporting modules).
+- `pages/6-month-progressive-overload-plan.html` — standalone/exported app page.
+- `assets/exercise-media/` — local exercise GIFs, illustrations, and photos. See [image credits](docs/EXERCISE-IMAGE-CREDITS.md).
+- `examples/` — example import files (`sample-import.csv`, `sample-import.json`).
+- `docs/` — [image credits](docs/EXERCISE-IMAGE-CREDITS.md) and [security review](docs/SECURITY-REVIEW.md).
 
 ## How progression works
 
