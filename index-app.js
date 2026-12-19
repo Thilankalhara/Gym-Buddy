@@ -2686,8 +2686,8 @@ function renderNotes(){
       const rect=toggle.getBoundingClientRect();
       const w=rect.width||104,h=rect.height||48;
       const minTop=8,maxTop=Math.max(minTop,window.innerHeight-h-8);
-      const minLeft=8,maxLeft=Math.max(minLeft,window.innerWidth-w-8);
-      return {left:Math.min(maxLeft,Math.max(minLeft,left)),top:Math.min(maxTop,Math.max(minTop,top))};
+      const minLeft=12,maxLeft=Math.max(minLeft,window.innerWidth-w-12);
+      return {left:Math.min(maxLeft,Math.max(minLeft,left)),top:Math.min(maxTop,Math.max(minTop,top)),w:w};
     };
     const applyNotesPos=(left,top)=>{
       const pos=clampNotesPos(left,top);
@@ -2697,9 +2697,19 @@ function renderNotes(){
       toggle.style.right='auto';
       return pos;
     };
+    const snapNotesToSide=(side,top)=>{
+      const rect=toggle.getBoundingClientRect();
+      const w=rect.width||104;
+      const targetLeft=side==='right'?Math.max(12,window.innerWidth-w-12):12;
+      return applyNotesPos(targetLeft,top);
+    };
+    let notesSide='left';
     try{
       const saved=JSON.parse(localStorage.getItem('strong6m_notes_pos')||'null');
-      if(saved&&Number.isFinite(+saved.left)&&Number.isFinite(+saved.top))applyNotesPos(+saved.left,+saved.top);
+      if(saved&&Number.isFinite(+saved.top)){
+        notesSide=saved.side==='right'?'right':'left';
+        snapNotesToSide(notesSide,+saved.top);
+      }
     }catch(e){}
     let dragStart=null;
     toggle.addEventListener('pointerdown',e=>{
@@ -2724,9 +2734,10 @@ function renderNotes(){
       toggle.classList.remove('dragging');
       if(wasMoved){
         const rect=toggle.getBoundingClientRect();
-        const snappedLeft=rect.left<72?12:rect.left;
-        const pos=applyNotesPos(snappedLeft,rect.top);
-        try{localStorage.setItem('strong6m_notes_pos',JSON.stringify(pos))}catch(err){}
+        const centerX=rect.left+(rect.width||104)/2;
+        notesSide=centerX>window.innerWidth/2?'right':'left';
+        const pos=snapNotesToSide(notesSide,rect.top);
+        try{localStorage.setItem('strong6m_notes_pos',JSON.stringify({side:notesSide,top:pos.top}))}catch(err){}
         setTimeout(()=>{notesDragged=false},60);
       }
     };
@@ -2734,7 +2745,7 @@ function renderNotes(){
     toggle.addEventListener('pointercancel',endDrag);
     window.addEventListener('resize',()=>{
       if(!toggle.style.top||toggle.style.top==='auto')return;
-      applyNotesPos(parseFloat(toggle.style.left)||12,parseFloat(toggle.style.top)||20);
+      snapNotesToSide(notesSide,parseFloat(toggle.style.top)||20);
     });
     toggle.addEventListener('click',e=>{
       if(notesDragged){e.preventDefault();return}

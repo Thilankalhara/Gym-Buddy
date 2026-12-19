@@ -398,8 +398,8 @@ input,select,textarea{font-size:16px}
 .side-panel{position:fixed;left:0;top:0;bottom:0;width:min(86vw,344px);height:100dvh;max-height:none;z-index:70;border-radius:0 18px 18px 0;border-left:0;padding:calc(18px + env(safe-area-inset-top)) 18px 18px;box-shadow:0 20px 50px rgba(0,0,0,.3);display:none}
 .side-panel.open{display:flex;animation:notesIn .25s ease}
 .notes-close{display:grid}
-.notes-toggle{display:inline-flex;align-items:center;gap:8px;position:fixed;left:12px;bottom:20px;z-index:75;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 16px;font-weight:800;font-size:15px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 10px 26px rgba(0,0,0,.28);min-height:48px}
-.notes-toggle.dragging{cursor:grabbing;opacity:.92}
+.notes-toggle{display:inline-flex;align-items:center;gap:8px;position:fixed;left:12px;bottom:20px;z-index:75;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 16px;font-weight:800;font-size:15px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 10px 26px rgba(0,0,0,.28);min-height:48px;transition:left .22s cubic-bezier(.2,.8,.2,1),top .22s cubic-bezier(.2,.8,.2,1),transform .18s ease,box-shadow .18s ease}
+.notes-toggle.dragging{cursor:grabbing;opacity:.92;transition:none}
 .notes-toggle .notes-badge{background:var(--accent);color:#fff;border-radius:999px;min-width:22px;height:22px;display:none;place-items:center;font-size:12px;padding:0 6px}
 .notes-toggle .notes-badge.show{display:grid}
 .notes-overlay{display:none}
