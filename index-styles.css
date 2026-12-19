@@ -929,6 +929,8 @@ input[type=number]:hover,input[type=text]:hover,select:hover{border-color:var(--
   .tools-hub{padding:14px 12px}
   .tools-tabbar{margin-bottom:14px}
   .notes-toggle{bottom:calc(74px + env(safe-area-inset-bottom));padding:10px 14px;min-height:42px;font-size:13.5px}
+  .toast{bottom:calc(82px + env(safe-area-inset-bottom));z-index:85;max-width:calc(100vw - 24px);text-align:center}
+  .cookie-banner{bottom:calc(82px + env(safe-area-inset-bottom));z-index:85}
 }
 @media(max-width:420px){
   #meals>.grid2{grid-template-columns:1fr}
