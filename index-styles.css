@@ -866,31 +866,72 @@ input[type=number]:hover,input[type=text]:hover,select:hover{border-color:var(--
 .pb-mode-btn.active{border:1px solid var(--accent);background:var(--accent-soft);outline:none}
 .pb-cyclebar{background:var(--bg);border:1px solid var(--line)}
 
-/* Mobile polish & clean 5-icon bottom nav */
+/* Mobile polish: minimalist, low-scroll layout */
 @media(max-width:700px){
   html,body{overflow-x:hidden}
-  .wrap{max-width:100%;padding:12px 12px 84px}
-  .main-col{gap:14px}
+  .wrap{max-width:100%;padding:10px 10px 80px}
+  .main-col{gap:12px}
   .bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))}
-  .card{padding:18px 14px;border-radius:16px}
-  .drawer-card>summary{padding:14px 16px}
-  .drawer-card>summary>small{display:none}
-  .drawer-body{padding:16px}
-  .command-bar{padding:10px 12px;gap:10px}
+  .card{padding:15px 12px;border-radius:14px}
+  .card h2{margin-bottom:4px}
+  .sub{font-size:13px;margin-bottom:12px}
+  .command-bar{padding:8px 10px;gap:8px}
   .mode-switch.compact-switch{display:grid;grid-template-columns:1fr 1fr;width:100%}
-  .mode-switch.compact-switch .mode-btn{padding:8px 10px}
+  .mode-switch.compact-switch .mode-btn{padding:7px 10px}
   .command-progress{max-width:none;width:100%;min-width:0}
-  .today-date.compact-date{align-items:flex-start;width:100%}
-  .today-ex{padding:14px 12px;border-radius:14px}
-  .today-ex-head b{font-size:20px}
-  .set-row{padding:8px 10px;gap:6px}
+  .section-head{gap:8px;margin-bottom:10px}
+  .today-date.compact-date{flex-direction:row;align-items:center;justify-content:space-between;width:100%;padding:7px 10px}
+  .today-tabs{gap:5px;margin-bottom:10px}
+  .today-tab{min-height:36px;padding:6px 8px;font-size:12px;border-radius:10px}
+  .today-ex{padding:12px 10px;margin-bottom:10px;border-radius:14px}
+  .today-ex-head b{font-size:18px}
+  .today-media{flex-direction:row;align-items:center;width:100%;gap:10px;margin:8px 0 0;padding:6px 8px;text-align:left}
+  .today-gif-frame{width:64px;height:64px;aspect-ratio:1/1;flex:none}
+  .today-gif-frame .media-credit{display:none}
+  .today-media .yt-btn{flex:1;width:auto;min-height:36px;padding:7px 12px;font-size:12.5px}
+  .today-cues{margin:6px 0 0;padding-left:15px;font-size:12px;line-height:1.35}
+  .set-rows{margin-top:8px;gap:5px}
+  .set-row{padding:6px 8px;gap:6px;border-radius:10px}
+  .set-label{min-width:38px;font-size:12.5px}
   .stepper{gap:4px}
-  .stepper button{width:34px;height:34px;min-height:34px;font-size:17px}
-  .stepper .rep-val{font-size:20px;min-width:30px}
-  .done-btn{min-height:34px;padding:6px 12px;font-size:12.5px}
+  .stepper button{width:32px;height:32px;min-height:32px;font-size:16px}
+  .stepper .rep-val{font-size:19px;min-width:28px}
+  .done-btn{min-height:32px;padding:5px 11px;font-size:12px}
+  .today-ex-foot{margin-top:8px;gap:6px}
+  .today-ex-foot .btn.ghost{min-height:32px;padding:5px 10px;font-size:12px}
+  .weekly-volume{padding:10px 12px;margin:10px 0 12px}
+
+  /* Compact 2x2 inputs & cards instead of tall single-column stacks */
+  #builderCard .grid4,#builderCard .grid3,#builderCard .grid2,#meals .kcal-grid,#meals>.grid2{
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  }
+  .pb-mode-wrap{padding:10px;margin:10px 0 4px}
+  .pb-mode-switch{grid-template-columns:1fr 1fr;gap:8px}
+  .pb-mode-btn{padding:10px 28px 10px 10px;min-height:48px;font-size:14px}
+  .pb-mode-btn .pb-check{top:8px;right:8px;width:20px;height:20px;font-size:12px}
+  .pb-mode-btn .pb-detail{display:none}
+  .kcal-card{padding:12px}
+  .kcal-card .big{font-size:28px}
+
+  /* Horizontal swipe carousels: eliminates endless vertical scrolling */
+  #splitGrid,#mealDays,#guideGrid,#chooserGrid{
+    display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;
+    gap:10px;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  #splitGrid::-webkit-scrollbar,#mealDays::-webkit-scrollbar,#guideGrid::-webkit-scrollbar,#chooserGrid::-webkit-scrollbar{display:none}
+  #splitGrid>*,.guide-grid>*,#mealDays>*{
+    flex:0 0 82%;scroll-snap-align:start;min-width:0;
+  }
+  .guide-media{padding:6px}
+  .guide-media img{width:120px;height:120px}
+  .guide-body{padding:10px 12px}
+  .tools-hub{padding:14px 12px}
+  .tools-tabbar{margin-bottom:14px}
   .notes-toggle{bottom:calc(74px + env(safe-area-inset-bottom));padding:10px 14px;min-height:42px;font-size:13.5px}
 }
-@media(max-width:540px){.kcal-grid{grid-template-columns:1fr}}
+@media(max-width:420px){
+  #meals>.grid2{grid-template-columns:1fr}
+}
 
 /* Minimalist footer */
 .site-footer.minimal-footer{
