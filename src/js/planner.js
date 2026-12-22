@@ -1487,7 +1487,18 @@ function localeForLang(){return {en:'en-GB',si:'si-LK',fr:'fr-FR',ta:'ta-IN',ar:
 function fmtDateObj(d){try{return new Intl.DateTimeFormat(localeForLang(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return d.toDateString()}}
 function localDateStr(d){d=d||new Date();const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 function updateTodayDateText(){const el=$('todayDateText');if(el&&state.todayDateObj)el.textContent=fmtDateObj(state.todayDateObj);const w=$('todayWeekText');if(w)w.textContent=TT('week')+' '+state.week+' '+TT('of')+' 24 · '+(state.mode==='home'?'🏠 Home':'🏋️ Gym')}
-function todayDateInit(){const now=new Date();state.todayDateObj=now;state.todayDateStr=localDateStr(now);updateTodayDateText()}
+function syncTodayDate(date){
+  const nextDate=localDateStr(date),dateChanged=!!state.todayDateStr&&state.todayDateStr!==nextDate;
+  state.todayDateObj=date;state.todayDateStr=nextDate;
+  if(dateChanged&&todaySession){
+    state.todayDay=suggestTodayDay();
+    todaySession=null;buildTodaySession();renderToday();scheduleSave();
+    renderLogHistory();renderWeeklyMuscleVolume();
+  }
+  updateTodayDateText();
+}
+function checkTodayDate(){const now=new Date();if(localDateStr(now)!==state.todayDateStr)syncTodayDate(now)}
+function todayDateInit(){syncTodayDate(new Date())}
 function fetchOnlineDate(){
   let done=false;
   const ctrl=('AbortController' in window)?new AbortController():null;
@@ -1501,13 +1512,19 @@ function fetchOnlineDate(){
   fetch('https://worldtimeapi.org/api/ip',{signal:ctrl?ctrl.signal:undefined}).then(r=>r.ok?r.json():Promise.reject(new Error('bad'))).then(j=>{
     if(done)return;
     const dt=j&&(j.datetime||j.utc_datetime);const d=dt?new Date(dt):null;
-    if(d&&!isNaN(d.getTime())){state.todayDateObj=d;state.todayDateStr=localDateStr(d);updateTodayDateText();renderLogHistory();renderWeeklyMuscleVolume()}
+    if(d&&!isNaN(d.getTime()))syncTodayDate(d);
     finish(j&&typeof j.timezone==='string'?j.timezone:null);
   }).catch(()=>finish(null));
 }
 function suggestTodayDay(){
-  if(state.logs&&state.logs.length){const sorted=state.logs.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));const last=sorted[0];if(last&&last.day>=1&&last.day<=4)return (last.day%4)+1}
-  const map={0:1,1:1,2:2,3:3,4:3,5:4,6:1};return map[new Date().getDay()]||1;
+  const logs=(state.logs||[]).filter(log=>log&&log.programId===state.programId&&log.mode===state.mode&&!log.chooser&&+log.day>=1&&+log.day<=4);
+  const weekLogs=logs.filter(log=>+log.week===state.week).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+  const last=weekLogs[0]||logs.sort((a,b)=>+b.week-+a.week||String(b.date).localeCompare(String(a.date))||String(b.savedAt||'').localeCompare(String(a.savedAt||'')))[0];
+  if(last){
+    const complete=Array.isArray(last.exercises)&&last.exercises.length>0&&last.exercises.every(ex=>Array.isArray(ex.sets)&&ex.sets.length>0&&+ex.doneSets>=ex.sets.length);
+    return complete?(+last.day%4)+1:+last.day;
+  }
+  return 1;
 }
 /* todaySession is declared once near `state` at the top of this script. */
 function parseLoggedTarget(target){
@@ -1859,6 +1876,9 @@ function renderLogHistory(){
 }
 function initToday(){
   todayDateInit();
+  window.addEventListener('focus',checkTodayDate);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkTodayDate()});
+  setInterval(checkTodayDate,60000);
   state.todayDay=suggestTodayDay();
   buildTodaySession();renderToday();renderLogHistory();renderTodayTexts();
   const tabs=$('todayDayTabs');if(tabs)tabs.addEventListener('click',e=>{const b=e.target.closest('[data-today-day]');if(!b)return;state.todayDay=+b.dataset.todayDay;buildTodaySession();renderToday();scheduleSave();const m=$('todaySaveMsg');if(m)m.textContent=''});
