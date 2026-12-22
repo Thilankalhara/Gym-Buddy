@@ -1719,7 +1719,8 @@ function renderWeeklyMuscleVolume(){
 function renderToday(){
   const tabs=$('todayDayTabs'),list=$('todayList');if(!tabs||!list)return;
   if(!todaySession||todaySession.day!==state.todayDay||todaySession.mode!==state.mode)buildTodaySession();
-  tabs.innerHTML=[1,2,3,4].map(d=>{const t=(typeof dayTitle==='function'&&dayTitle(d-1))?dayTitle(d-1):('Day '+d);return `<button type="button" class="today-tab ${d===state.todayDay?'active':''}" data-today-day="${d}">${esc(t)}</button>`}).join('');
+  const completedDays=new Set((state.logs||[]).filter(log=>log&&log.programId===state.programId&&+log.week===state.week&&log.mode===state.mode&&completedWorkoutDay(log)).map(log=>+log.day));
+  tabs.innerHTML=[1,2,3,4].map(d=>{const t=(typeof dayTitle==='function'&&dayTitle(d-1))?dayTitle(d-1):('Day '+d),completed=completedDays.has(d);return `<button type="button" class="today-tab ${d===state.todayDay?'active':''} ${completed?'completed':''}" data-today-day="${d}">${completed?'✓ ':''}${esc(t)}</button>`}).join('');
   updateTodayDateText();
   list.innerHTML=todaySession.entries.map((e,ei)=>{
     const doneCount=e.setsData.filter(s=>s.done).length;const allDone=e.setsData.length>0&&doneCount===e.setsData.length;

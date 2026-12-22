@@ -276,6 +276,8 @@ input,select,textarea{font-size:16px}
 @media(max-width:540px){.set-row{gap:6px;padding:8px}.stepper{margin-left:auto}.set-label{min-width:42px}}
 .today-tab{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 8px;cursor:pointer;font-weight:800;font-size:14px;min-height:48px;text-align:center}
 .today-tab.active{border-color:var(--accent);background:var(--surface2);outline:2px solid var(--accent)}
+.today-tab.completed{border-color:var(--accent2);background:var(--surface2);color:var(--accent2)}
+.today-tab.completed.active{border-color:var(--accent);color:var(--ink)}
 .today-ex{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;background:var(--surface)}
 .today-ex-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
 .today-ex-head b{font-family:"Barlow Condensed";font-size:25px;text-transform:uppercase;line-height:1.05;display:block}

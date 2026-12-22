@@ -753,6 +753,8 @@ h1,h2,h3,h4{text-wrap:balance}
   border:1px solid var(--accent);background:var(--accent-soft);
   color:var(--ink);outline:none;font-weight:700;
 }
+.today-tab.completed{border-color:var(--accent2);background:var(--surface2);color:var(--accent2)}
+.today-tab.completed.active{border-color:var(--accent);color:var(--ink)}
 .today-tab:hover{transform:none;border-color:var(--line-strong);color:var(--ink)}
 .today-ex{
   padding:20px;margin-bottom:12px;border-radius:16px;
